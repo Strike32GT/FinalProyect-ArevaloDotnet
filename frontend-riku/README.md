@@ -1,14 +1,31 @@
 # Frontend de Riku
 
-Interfaz web de Riku creada con React, TypeScript y Vite. Esta etapa cubre únicamente diseño y datos de muestra; no consume una API ni implementa autenticación, reservas o pagos reales.
+Interfaz web de Riku creada con React, TypeScript, Vite y Tailwind CSS v4. Esta etapa cubre un frontend funcional con datos de muestra: no consume una API ni persiste información fuera de la sesión del navegador.
 
 ## Experiencia actual
 
-- Portada editorial basada en el prototipo de MuseoPass, adaptada a la identidad Riku.
-- Catálogo de museos con búsqueda y filtros locales.
-- Tarjetas guardables durante la sesión.
-- Navegación responsive y secciones de explicación del flujo.
-- Datos simulados de museos de Lima para validar la interfaz.
+- Catálogo de museos con búsqueda, filtros, detalle, sesiones y selección de entradas.
+- Carrito, checkout y pago simulado que crean reservas y boletos en memoria.
+- Área de visitante: cuenta, reservas y entradas digitales.
+- Área administrativa: panel, CRUD de museos, sesiones y usuarios; gestión de reservas y validación de boletos.
+- Navegación responsive, datos simulados de Lima y estados visuales para cada operación.
+
+## Estructura por funcionalidades
+
+```text
+src/
+├── components/          # Layout y componentes UI reutilizables
+├── data/                # Datos simulados iniciales
+├── features/
+│   ├── account/         # Perfil del visitante
+│   ├── administration/  # Panel y CRUD administrativo
+│   ├── catalog/         # Exploración, detalle y sesiones
+│   └── reservations/    # Carrito, checkout, reservas y entradas
+├── hooks/               # Estado en memoria de la demo
+└── types.ts             # Contratos de la UI
+```
+
+El hook `useRikuStore` simula el futuro cliente de API. Los cambios se reinician al recargar; precios, cupos, autorización y pagos reales se resolverán en el backend ASP.NET Core.
 
 ## Ejecutar
 
