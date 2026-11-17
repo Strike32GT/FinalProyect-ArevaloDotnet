@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type IconName = 'arrow-left' | 'arrow-right' | 'calendar' | 'cart' | 'check' | 'chevron' | 'dashboard' | 'edit' | 'museum' | 'plus' | 'receipt' | 'search' | 'ticket' | 'trash' | 'users' | 'x'
+export type IconName = 'arrow-left' | 'arrow-right' | 'calendar' | 'cart' | 'check' | 'chevron' | 'dashboard' | 'edit' | 'museum' | 'plus' | 'receipt' | 'search' | 'ticket' | 'trash' | 'user' | 'users' | 'x'
 
 const paths: Record<IconName, ReactNode> = {
   'arrow-left': <path d="M19 12H5m6 6-6-6 6-6" />,
@@ -17,6 +17,7 @@ const paths: Record<IconName, ReactNode> = {
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></>,
   ticket: <><path d="M4 8.3A2.3 2.3 0 0 0 6.3 6H19a1 1 0 0 1 1 1v3.1a2.4 2.4 0 0 0 0 3.8V17a1 1 0 0 1-1 1H6.3A2.3 2.3 0 0 0 4 15.7V8.3Z" /><path d="M12 7.5v9" /></>,
   trash: <><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" /></>,
+  user: <><circle cx="12" cy="8" r="3.5" /><path d="M4.5 21a7.5 7.5 0 0 1 15 0" /></>,
   users: <><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3 3 0 0 1 0 5.8M16.5 14a5.5 5.5 0 0 1 4.5 6" /></>,
   x: <path d="m6 6 12 12M18 6 6 18" />,
 }

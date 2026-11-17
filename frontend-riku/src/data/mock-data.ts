@@ -13,6 +13,7 @@ export const initialSessions: VisitSession[] = [
   { id: 'ses-003', museumId: 'larco', date: '2026-11-23', time: '11:00', capacity: 45, available: 12, price: 40 },
   { id: 'ses-004', museumId: 'pachacamac', date: '2026-11-24', time: '09:30', capacity: 70, available: 35, price: 15 },
   { id: 'ses-005', museumId: 'mncp', date: '2026-11-25', time: '10:30', capacity: 60, available: 60, price: 0 },
+  { id: 'ses-006', museumId: 'larco', date: '2026-11-23', time: '16:00', capacity: 45, available: 0, price: 40 },
 ]
 
 export const initialReservations: Reservation[] = [

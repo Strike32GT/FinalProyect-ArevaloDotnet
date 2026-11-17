@@ -14,13 +14,13 @@ export function useRikuStore() {
 
   function addToCart(item: CartItem) {
     setCart((items) => {
-      const existing = items.find((cartItem) => cartItem.sessionId === item.sessionId)
-      return existing ? items.map((cartItem) => cartItem.sessionId === item.sessionId ? { ...cartItem, quantity: cartItem.quantity + item.quantity } : cartItem) : [...items, item]
+      const existing = items.find((cartItem) => cartItem.key === item.key)
+      return existing ? items.map((cartItem) => cartItem.key === item.key ? { ...cartItem, quantity: cartItem.quantity + item.quantity } : cartItem) : [...items, item]
     })
   }
 
-  function updateCartQuantity(sessionId: string, quantity: number) {
-    setCart((items) => quantity < 1 ? items.filter((item) => item.sessionId !== sessionId) : items.map((item) => item.sessionId === sessionId ? { ...item, quantity } : item))
+  function updateCartQuantity(key: string, quantity: number) {
+    setCart((items) => quantity < 1 ? items.filter((item) => item.key !== key) : items.map((item) => item.key === key ? { ...item, quantity } : item))
   }
 
   function checkout() {

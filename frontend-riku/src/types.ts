@@ -2,6 +2,7 @@ export type Role = 'Visitante' | 'Administrador'
 export type MuseumKind = 'Nacional' | 'Privado'
 export type ReservationStatus = 'Pendiente' | 'Confirmada' | 'Cancelada'
 export type TicketStatus = 'Vigente' | 'Usado'
+export type TicketCategory = 'Adulto' | 'Niño' | 'Adulto mayor'
 
 export type Museum = {
   id: string
@@ -24,6 +25,7 @@ export type VisitSession = {
 }
 
 export type CartItem = {
+  key: string
   sessionId: string
   museumId: string
   museumName: string
@@ -31,6 +33,7 @@ export type CartItem = {
   time: string
   quantity: number
   unitPrice: number
+  ticketCategory: TicketCategory
 }
 
 export type Reservation = {
