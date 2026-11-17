@@ -63,8 +63,8 @@ ProyectFinalDotnet/
 
 ## Estado actual
 
-- El frontend existe y conserva la base inicial de React + TypeScript + Vite.
-- Los recursos de marca se encuentran en `assets/brand/`.
+- El frontend contiene una landing visual de Riku con catálogo y filtros locales de muestra.
+- El logo de Riku se encuentra en `frontend-riku/src/assets/riku-logo-concept.png`.
 - La arquitectura, el modelo relacional y los patrones están documentados.
 - El backend, SQL Server, Docker Compose, migraciones y pruebas se implementarán en las siguientes etapas.
 

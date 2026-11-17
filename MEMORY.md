@@ -30,8 +30,8 @@ Construir como proyecto final de curso una aplicación web para explorar museos 
 
 ## Estado actual
 
-- `frontend-riku/` existe y conserva la plantilla inicial de React + TypeScript + Vite.
-- Los recursos de marca existen en `assets/brand/`.
+- `frontend-riku/` contiene una landing de Riku con catálogo y filtros simulados; no consume backend.
+- El logo de Riku está en `frontend-riku/src/assets/riku-logo-concept.png`.
 - El backend todavía no existe.
 - Docker Compose, SQL Server, migraciones y datos iniciales todavía no existen.
 - No existen aún pruebas unitarias, integración, navegador o rendimiento.
@@ -62,7 +62,7 @@ Si este archivo contradice un documento técnico, prevalece el documento técnic
 
 ## Próximas etapas previstas
 
-1. Diseñar la interfaz y estructura por features del frontend.
+1. Extraer la landing en features reutilizables cuando se inicie la integración con API.
 2. Crear `backend-riku/` y los módulos del monolito.
 3. Dockerizar SQL Server y configurar EF Core.
 4. Crear la primera migración y datos iniciales.
