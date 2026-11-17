@@ -32,7 +32,7 @@ Construir como proyecto final de curso una aplicación web para explorar museos 
 
 - `frontend-riku/` contiene una SPA React con Tailwind CSS v4 y React Router. Inicia en login/registro y usa datos simulados para catálogo, sesiones, carrito, pago, reservas, boletos, perfil y panel CRUD.
 - Los listados del frontend tienen paginación local; al integrar API deberán solicitar páginas, no colecciones completas.
-- El navbar, footer y flujos de visitante son distintos del entorno administrativo. El carrito actual es un drawer reutilizable y las entradas simuladas distinguen adulto, niño y adulto mayor.
+- El navbar, footer y flujos de visitante son distintos del entorno administrativo. El carrito actual es un drawer reutilizable y las entradas simuladas distinguen adulto, niño y adulto mayor. El inicio prioriza un catálogo editorial sin filtros, usa ocho cartas visuales y presenta dos escenas familiares; la búsqueda y filtros quedan en el directorio `/museos`.
 - Las notificaciones, el carrusel de noticias, la imagen familiar y las cartas del inicio son recursos de interfaz; no representan datos de backend.
 - El logo de Riku está en `frontend-riku/src/assets/riku-logo-concept.png`.
 - El backend todavía no existe.

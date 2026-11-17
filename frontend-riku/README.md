@@ -4,18 +4,19 @@ Interfaz web de Riku creada con React, TypeScript, Vite, React Router y Tailwind
 
 ## Experiencia actual
 
-- Catálogo de museos con búsqueda, filtros, detalle, sesiones y selección de entradas.
+- Inicio editorial con ocho cartas visuales locales, selección directa de museos y una experiencia familiar con dos escenas de museo.
+- Catálogo de museos con búsqueda, filtros, detalle, sesiones y selección de entradas; incluye una oferta ampliada de museos nacionales y privados.
 - Carrito, checkout y pago simulado que crean reservas y boletos en memoria.
 - Área de visitante: cuenta, reservas y entradas digitales.
 - Área administrativa: panel, CRUD de museos, sesiones y usuarios; gestión de reservas y validación de boletos.
 - Entornos de navegación separados: el visitante explora, consulta museos y noticias; el administrador opera el panel CRUD.
 - Carrito lateral reutilizable que se habilita al agregar entradas; soporta fechas agotadas y entradas de adulto, niño y adulto mayor.
 - Alertas temporales para confirmar acciones como agregar entradas, finalizar compras y cerrar sesión.
-- Inicio de visitante con cartas visuales locales y una sección familiar con imagen editorial generada para el proyecto.
+- Inicio de visitante sin filtros: prioriza el contenido cultural y anima sus titulares principales; los controles de búsqueda y tipo quedan exclusivamente en `/museos`.
 - Acceso inicial por `/login`, registro por `/registro` y atajos temporales para las vistas de visitante y administrador.
 - Carrusel automático con las imágenes de `src/assets/` y una introducción con efecto de máquina de escribir.
 - Paginación en catálogo, reservas, entradas y tablas administrativas; cada vista renderiza solo su página local.
-- Navegación responsive, datos simulados de Lima y estados visuales para cada operación.
+- Navegación responsive: el visitante no muestra un acceso de demostración al panel, y el administrador utiliza una barra limpia con acceso de perfil.
 
 ## Estructura por funcionalidades
 
