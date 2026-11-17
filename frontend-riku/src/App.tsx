@@ -37,6 +37,7 @@ function RoutedApp() {
     <Route element={shell(<ReservationsView onTickets={() => go('/entradas')} reservations={store.reservations} />)} path="/reservas" />
     <Route element={shell(<TicketsView tickets={store.tickets} />)} path="/entradas" />
     <Route element={shell(<AccountView onReservations={() => go('/reservas')} onTickets={() => go('/entradas')} />)} path="/cuenta" />
+    <Route element={<Navigate replace to="/admin/reservas" />} path="/admin/entradas" />
     <Route element={shell(<AdminView {...store} />)} path="/admin/*" />
     <Route element={<Navigate replace to="/login" />} path="*" />
   </Routes>
