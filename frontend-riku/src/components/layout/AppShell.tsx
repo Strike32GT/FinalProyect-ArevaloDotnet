@@ -17,7 +17,7 @@ export function AppShell({ children, view, cartCount, onNavigate, isAdmin, onSwi
         <div className="flex items-center gap-2">
           <button aria-label="Abrir carrito" className="relative rounded-full border border-stone-200 p-2.5 text-emerald-900 hover:bg-white" onClick={() => onNavigate('cart')} type="button"><Icon name="cart" size={19} />{cartCount > 0 ? <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-terracotta px-1 text-[10px] font-bold text-white">{cartCount}</span> : null}</button>
           <button className="rounded-full bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800" onClick={() => onNavigate(isAdmin ? 'admin' : 'account')} type="button">{isAdmin ? 'Administración' : 'Mi cuenta'}</button>
-          <button className="hidden rounded-full border border-stone-300 px-3 py-2 text-xs font-bold text-stone-600 sm:block" onClick={onSwitchRole} type="button">{isAdmin ? 'Ver visitante' : 'Demo admin'}</button>
+          <button className="rounded-full border border-stone-300 px-3 py-2 text-xs font-bold text-stone-600" onClick={onSwitchRole} type="button">{isAdmin ? 'Visitante' : 'Admin'}</button>
         </div>
       </div>
     </header>
