@@ -62,7 +62,7 @@ ProyectFinalDotnet/
 
 ## Estado actual
 
-- El frontend contiene una demo navegable completa con catálogo, carrito, pago simulado, reservas, boletos y administración CRUD en memoria.
+- El frontend inicia con login/registro y contiene una demo navegable con rutas, paginación local, catálogo, carrito, pago simulado, reservas, boletos y administración CRUD en memoria.
 - El logo de Riku se encuentra en `frontend-riku/src/assets/riku-logo-concept.png`.
 - La arquitectura, el modelo relacional y los patrones están documentados.
 - El backend, SQL Server, Docker Compose, migraciones y pruebas se implementarán en las siguientes etapas.
