@@ -26,8 +26,8 @@ export const initialReservations: Reservation[] = [
 ]
 
 export const initialTickets: Ticket[] = [
-  { id: 'tkt-001', code: 'RK-MAL-001', reservationCode: 'RIKU-84H2', museumName: 'Museo de Arte de Lima', date: '2026-11-22', holder: 'Valeria Torres', status: 'Vigente' },
-  { id: 'tkt-002', code: 'RK-MAL-002', reservationCode: 'RIKU-84H2', museumName: 'Museo de Arte de Lima', date: '2026-11-22', holder: 'Valeria Torres', status: 'Vigente' },
+  { id: 'tkt-001', code: 'RK-MAL-001', reservationCode: 'RIKU-84H2', museumName: 'Museo de Arte de Lima', date: '2026-11-22', holder: 'Valeria Torres', category: 'Adulto', status: 'Vigente' },
+  { id: 'tkt-002', code: 'RK-MAL-002', reservationCode: 'RIKU-84H2', museumName: 'Museo de Arte de Lima', date: '2026-11-22', holder: 'Valeria Torres', category: 'Niño', status: 'Vigente' },
 ]
 
 export const initialUsers: AppUser[] = [

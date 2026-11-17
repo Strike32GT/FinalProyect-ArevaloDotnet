@@ -25,7 +25,7 @@ export function CatalogView({ museums, sessions, onAdd, onOpenCart, showHero = f
   const [selected, setSelected] = useState<Museum | null>(null)
   const [cardFocus, setCardFocus] = useState(0)
   const filtered = useMemo(() => museums.filter((museum) => museum.active && (kind === 'Todos' || museum.kind === kind) && (museum.name + ' ' + museum.district).toLowerCase().includes(query.toLowerCase())), [kind, museums, query])
-  const pagination = usePagination(filtered, 4)
+  const pagination = usePagination(filtered, 6)
   useEffect(() => { if (!showHero) return undefined; const timer = window.setInterval(() => setCardFocus((value) => (value + 1) % cardImages.length), 3000); return () => window.clearInterval(timer) }, [showHero])
   return <main>{showHero ? <Hero cardFocus={cardFocus} onExplore={() => document.getElementById('experiencias')?.scrollIntoView({ behavior: 'smooth' })} /> : null}
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-7 lg:px-9" id="experiencias"><div className="text-center"><h2 className="riku-title-reveal font-display text-5xl text-emerald-950">Explora el patrimonio <em className="font-normal text-terracotta">a tu ritmo.</em></h2></div>

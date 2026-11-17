@@ -58,6 +58,7 @@ export type Ticket = {
   museumName: string
   date: string
   holder: string
+  category: TicketCategory
   status: TicketStatus
 }
 
