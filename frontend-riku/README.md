@@ -8,12 +8,13 @@ Interfaz web de Riku creada con React, TypeScript, Vite, React Router y Tailwind
 - Catálogo de museos con búsqueda, filtros, detalle, sesiones y selección de entradas; incluye una oferta ampliada de museos nacionales y privados.
 - Carrito, checkout y pago simulado que crean reservas y boletos en memoria.
 - Área de visitante: cuenta, reservas y entradas digitales.
-- Área administrativa: panel, CRUD de museos, sesiones y usuarios; gestión de reservas y validación de boletos.
+- Área administrativa: panel, CRUD modal de museos, horarios y usuarios; gestión de reservas con validación de códigos integrada.
 - Entornos de navegación separados: el visitante explora, consulta museos y noticias; el administrador opera el panel CRUD.
 - Carrito lateral reutilizable que se habilita al agregar entradas; soporta fechas agotadas y entradas de adulto, niño y adulto mayor.
 - Alertas temporales para confirmar acciones como agregar entradas, finalizar compras y cerrar sesión.
 - Inicio de visitante sin filtros: prioriza el contenido cultural y anima sus titulares principales; los controles de búsqueda y tipo quedan exclusivamente en `/museos`.
-- Acceso inicial por `/login`, registro por `/registro` y atajos temporales para las vistas de visitante y administrador.
+- Acceso inicial y registro optimizados para caber a escala normal de pantalla, con mensajes distintos para viaje/cultura y cultura/aprendizaje.
+- Las acciones de crear o editar se resuelven en tarjetas emergentes; eliminar siempre solicita confirmación.
 - Carrusel automático con las imágenes de `src/assets/` y una introducción con efecto de máquina de escribir.
 - Paginación en catálogo, reservas, entradas y tablas administrativas; cada vista renderiza solo su página local.
 - Navegación responsive: el visitante no muestra un acceso de demostración al panel, y el administrador utiliza una barra limpia con acceso de perfil.
@@ -45,7 +46,7 @@ El hook `useRikuStore` simula el futuro cliente de API. Los cambios se reinician
 | `/museos`, `/noticias` | Directorio filtrable y novedades culturales del visitante. |
 | `/carrito`, `/checkout`, `/reservas`, `/entradas`, `/cuenta` | Flujo del visitante. |
 | `/admin` | Resumen administrativo. |
-| `/admin/museos`, `/admin/sesiones`, `/admin/reservas`, `/admin/entradas`, `/admin/usuarios` | Gestión administrativa paginada. |
+| `/admin/museos`, `/admin/sesiones`, `/admin/reservas`, `/admin/usuarios` | Gestión administrativa paginada. La validación de entradas vive dentro de Reservas. |
 
 La paginación actual limita el renderizado en cliente. Cuando la API exista, sus parámetros `page` y `pageSize` reemplazarán el arreglo completo simulado. El carrito usa estado temporal y no redirige al visitante al abrirse.
 
