@@ -87,6 +87,7 @@ El backend se ejecutará como una sola aplicación con módulos internos. Eso es
 - Revisar el diff staged antes de cada commit.
 - Crear commits locales solo con archivos del apartado trabajado.
 - No incluir cambios preexistentes del usuario.
+- Nunca incluir `.agents/` en staging ni en un commit. La carpeta se mantiene sin ignorar para que sus skills sigan siendo legibles.
 - No ejecutar `git push` salvo solicitud explícita.
 
 ## Seguridad y memoria

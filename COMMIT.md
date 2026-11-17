@@ -48,9 +48,12 @@ git add .
 git add src/
 git add frontend-riku/src/
 git add backend-riku/
+git add .agents/
 ```
 
 No se considera `src/` un apartado porque contiene funcionalidades con propósitos diferentes.
+
+La carpeta `.agents/` tampoco se agrega ni se ignora. Contiene skills que los agentes deben poder leer, pero no forma parte del código ni de los artefactos versionados del proyecto.
 
 ## Flujo obligatorio
 

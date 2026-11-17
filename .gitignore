@@ -1,0 +1,48 @@
+# React, Vite and Node.js
+frontend-riku/node_modules/
+frontend-riku/dist/
+frontend-riku/.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# .NET build output and test results
+**/[Bb]in/
+**/[Oo]bj/
+**/TestResults/
+*.coverage
+*.coveragexml
+*.trx
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.*.local.json
+**/appsettings.Development.json
+
+# Local containers, databases and observability data
+.docker/
+docker-data/
+data/sqlserver/
+prometheus-data/
+grafana-data/
+
+# Performance-test output
+tests/performance/results/
+k6-results/
+
+# IDEs and operating-system files
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.DS_Store
+Thumbs.db
+
+# .agents/ is intentionally not ignored: agents need its skills to work.
+# Never stage or commit .agents/; AGENTS.md and COMMIT.md enforce this rule.

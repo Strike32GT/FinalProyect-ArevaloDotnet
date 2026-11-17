@@ -17,6 +17,7 @@ Construir como proyecto final de curso una aplicación web para explorar museos 
 - Pagos: simulados; no habrá pasarela real en el MVP.
 - Base de datos, código y contratos en inglés; documentación en español.
 - Nombre solicitado del documento arquitectónico: `ARCHIDECTURE.md`.
+- `.agents/` conserva las skills instaladas: no se ignora y nunca se agrega a staging o a commits.
 
 ## Módulos del backend
 
