@@ -15,3 +15,16 @@
   button { cursor: pointer; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(191, 104, 79, .42); outline-offset: 2px; }
 }
+
+::view-transition-old(.fade-out) { animation: 150ms ease-in both riku-fade-out; }
+::view-transition-new(.fade-in) { animation: 210ms ease-out 80ms both riku-fade-in; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-old(persistent-nav) { display: none; }
+::view-transition-new(persistent-nav), ::view-transition-group(persistent-nav) { animation: none; }
+@keyframes riku-fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes riku-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
