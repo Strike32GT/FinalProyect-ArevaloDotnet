@@ -1,25 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+@import "tailwindcss";
 
-:root {
-  --cream: #fcfaf6;
-  --green-800: #1f3a30;
-  --green-700: #2c4b3f;
-  --terracotta: #bf684f;
-  --gold: #d6af64;
-  --ink: #27352f;
-  --ink-muted: #6b716d;
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-sans: 'DM Sans', Arial, sans-serif;
-  background: var(--cream);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+@theme {
+  --font-sans: "DM Sans", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --color-terracotta: #bf684f;
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; }
-button, input { font: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid rgba(191, 104, 79, 0.48); outline-offset: 3px; }
-.sr-only { clip: rect(0, 0, 0, 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; min-width: 320px; background: #fafaf9; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(191, 104, 79, .42); outline-offset: 2px; }
+}
