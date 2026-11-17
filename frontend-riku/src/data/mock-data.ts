@@ -5,6 +5,10 @@ export const initialMuseums: Museum[] = [
   { id: 'larco', name: 'Museo Larco', kind: 'Privado', district: 'Pueblo Libre', description: 'Arte precolombino, jardines y una colección que dialoga con el presente.', image: 'https://images.unsplash.com/photo-1554907984-15263bfd63bd?auto=format&fit=crop&w=1200&q=85', active: true },
   { id: 'pachacamac', name: 'Museo de Sitio Pachacamac', kind: 'Nacional', district: 'Lurín', description: 'Recorre un paisaje arqueológico fundamental de la costa peruana.', image: 'https://images.unsplash.com/photo-1561214115-f2f134cc4912?auto=format&fit=crop&w=1200&q=85', active: true },
   { id: 'mncp', name: 'Museo Nacional de la Cultura Peruana', kind: 'Nacional', district: 'Cercado de Lima', description: 'Conoce las expresiones populares que forman parte de nuestra identidad.', image: 'https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1200&q=85', active: true },
+  { id: 'mali', name: 'Museo de Arte Italiano', kind: 'Nacional', district: 'Cercado de Lima', description: 'Un pabellón histórico dedicado al arte italiano y a los encuentros culturales.', image: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=1200&q=85', active: true },
+  { id: 'mucen', name: 'Museo Central', kind: 'Privado', district: 'Cercado de Lima', description: 'Arte, memoria y arquitectura en el centro histórico de la ciudad.', image: 'https://images.unsplash.com/photo-1561214115-f2f134cc4912?auto=format&fit=crop&w=1200&q=85', active: true },
+  { id: 'mate', name: 'MATE Museo Mario Testino', kind: 'Privado', district: 'Barranco', description: 'Fotografía contemporánea y exposiciones que abren nuevas conversaciones.', image: 'https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=85', active: true },
+  { id: 'amanoa', name: 'Museo Amano', kind: 'Privado', district: 'Miraflores', description: 'Textiles ancestrales y la memoria de las sociedades prehispánicas.', image: 'https://images.unsplash.com/photo-1577083288073-40892c0860a4?auto=format&fit=crop&w=1200&q=85', active: true },
 ]
 
 export const initialSessions: VisitSession[] = [
