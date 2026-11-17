@@ -27,7 +27,7 @@ Los pagos, correos y validaciones externas se simularán. El MVP no integrará u
 
 | Área | Tecnología |
 |---|---|
-| Frontend | React 19, TypeScript y Vite |
+| Frontend | React 19, TypeScript, Vite y Tailwind CSS v4 |
 | Backend | ASP.NET Core .NET 10 |
 | Persistencia | Entity Framework Core |
 | Base de datos | SQL Server |
@@ -57,13 +57,12 @@ ProyectFinalDotnet/
 ├── frontend-riku/       # SPA React existente
 ├── backend-riku/        # Solución .NET futura
 ├── docs/                # Diagramas complementarios
-├── assets/              # Marca y recursos compartidos
 └── *.md                 # Documentación y reglas del proyecto
 ```
 
 ## Estado actual
 
-- El frontend contiene una landing visual de Riku con catálogo y filtros locales de muestra.
+- El frontend contiene una demo navegable completa con catálogo, carrito, pago simulado, reservas, boletos y administración CRUD en memoria.
 - El logo de Riku se encuentra en `frontend-riku/src/assets/riku-logo-concept.png`.
 - La arquitectura, el modelo relacional y los patrones están documentados.
 - El backend, SQL Server, Docker Compose, migraciones y pruebas se implementarán en las siguientes etapas.

@@ -30,7 +30,7 @@ Construir como proyecto final de curso una aplicación web para explorar museos 
 
 ## Estado actual
 
-- `frontend-riku/` contiene una landing de Riku con catálogo y filtros simulados; no consume backend.
+- `frontend-riku/` contiene una SPA React con Tailwind CSS v4 y datos simulados: catálogo, sesiones, carrito, pago, reservas, boletos, perfil y panel de administración CRUD.
 - El logo de Riku está en `frontend-riku/src/assets/riku-logo-concept.png`.
 - El backend todavía no existe.
 - Docker Compose, SQL Server, migraciones y datos iniciales todavía no existen.
@@ -62,7 +62,7 @@ Si este archivo contradice un documento técnico, prevalece el documento técnic
 
 ## Próximas etapas previstas
 
-1. Extraer la landing en features reutilizables cuando se inicie la integración con API.
+1. Sustituir el estado simulado del frontend por cliente HTTP y contratos de la API cuando exista el backend.
 2. Crear `backend-riku/` y los módulos del monolito.
 3. Dockerizar SQL Server y configurar EF Core.
 4. Crear la primera migración y datos iniciales.
