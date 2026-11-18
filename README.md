@@ -2,6 +2,13 @@
 
 Riku es una aplicación web para explorar museos nacionales y privados, reservar entradas y administrarlas. Se desarrolla como proyecto final de curso para demostrar una integración completa entre React, ASP.NET Core y SQL Server.
 
+## Equipo del proyecto
+
+- **Fernando Mas**
+- **Leonardo Olortegui**
+
+**Docente del curso .NET:** Edwin Arevalo.
+
 ## Alcance del MVP
 
 El flujo principal será:
@@ -24,6 +31,22 @@ Roles:
 Los pagos, correos y validaciones externas se simularán. El MVP no integrará una pasarela financiera real.
 
 ## Tecnologías
+
+### Stack visual
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/technologies/react.svg" width="52" alt="React"><br><strong>React 19</strong></td>
+    <td align="center"><img src="docs/assets/technologies/typescript.svg" width="52" alt="TypeScript"><br><strong>TypeScript</strong></td>
+    <td align="center"><img src="docs/assets/technologies/vite.svg" width="52" alt="Vite"><br><strong>Vite</strong></td>
+    <td align="center"><img src="docs/assets/technologies/tailwind.svg" width="52" alt="Tailwind CSS"><br><strong>Tailwind CSS v4</strong></td>
+    <td align="center"><img src="docs/assets/technologies/dotnet.svg" width="52" alt=".NET"><br><strong>ASP.NET Core .NET 10</strong></td>
+    <td align="center"><img src="docs/assets/technologies/sql-server.svg" width="52" alt="SQL Server"><br><strong>SQL Server</strong></td>
+    <td align="center"><img src="docs/assets/technologies/docker.svg" width="52" alt="Docker"><br><strong>Docker Compose</strong></td>
+  </tr>
+</table>
+
+Los íconos anteriores se encuentran versionados localmente en `docs/assets/technologies/`; el frontend ya usa React, TypeScript, Vite y Tailwind. ASP.NET Core, EF Core, SQL Server y Docker Compose corresponden a la siguiente etapa del monolito modular.
 
 | Área | Tecnología |
 |---|---|
