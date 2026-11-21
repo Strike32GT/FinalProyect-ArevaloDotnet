@@ -124,10 +124,15 @@ Riku utiliza un **monorepo**. Este término describe dónde se almacena el códi
 
 ```text
 ProyectFinalDotnet/
-├── frontend-riku/              # SPA React existente
-├── backend-riku/               # Solución .NET futura
+├── frontend-riku/              # SPA React
+├── backend-riku/               # Solución .NET del monolito modular
+│   ├── src/Riku.Domain/        # Entidades y reglas por módulo
+│   ├── src/Riku.Application/   # Casos de uso, DTO y contratos entre módulos
+│   ├── src/Riku.Infrastructure/# EF Core, migraciones, JWT, pago simulado, procesos internos
+│   ├── src/Riku.Api/           # Host ASP.NET Core y controllers
+│   └── tests/                  # Pruebas unitarias e integración
 ├── docs/                       # Diagramas complementarios
-├── assets/                     # Recursos compartidos de marca
+├── docker-compose.yml          # SQL Server + API
 ├── AGENTS.md
 ├── ARCHIDECTURE.md
 ├── DATABASE.md
@@ -135,7 +140,7 @@ ProyectFinalDotnet/
 └── README.md
 ```
 
-`frontend-riku` y `backend-riku` son dos aplicaciones dentro del mismo repositorio. El monolito modular se implementará en `backend-riku`.
+`frontend-riku` y `backend-riku` son dos aplicaciones dentro del mismo repositorio. El monolito modular está implementado en `backend-riku`: las capas son proyectos y, dentro de cada capa, cada módulo tiene su propia carpeta (`Identity`, `Catalog`, `Scheduling`, `Reservations`, `Ticketing` y `Administration`). Así se conservan juntas las reglas de un módulo y se respeta la regla de dependencia `Api → Infrastructure → Application → Domain`.
 
 ## Alternativas evaluadas
 

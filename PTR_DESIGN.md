@@ -46,7 +46,19 @@ Los servicios deben permanecer pequeños y asociados a un caso de uso o capacida
 
 `DbSet<TEntity>` y `DbContext` ya implementan las responsabilidades de Repository y Unit of Work. Riku no agregará un `IGenericRepository<T>` que replique `Add`, `Update`, `Find` o `Remove`.
 
-Se crearán consultas o interfaces específicas solamente cuando aporten lenguaje del dominio, reutilización real o aislamiento de una integración. Ejemplos posibles: `IAvailabilityReader`, `ITicketCodeGenerator` e `ICurrentUser`.
+Se crean consultas o interfaces específicas solamente cuando aportan lenguaje del dominio, reutilización real o aislamiento de una integración. En la implementación existen `IRikuDbContext` (expone los `DbSet` y `SaveChangesAsync`), `ICurrentUser`, `IClock`, `ICodeGenerator`, `IPasswordHasher` e `ITokenService`.
+
+### Contratos entre módulos
+
+Un módulo no modifica las entidades de otro. La colaboración ocurre dentro del proceso mediante contratos de aplicación:
+
+| Contrato | Propietario | Consumidor | Propósito |
+|---|---|---|---|
+| `ISessionBookingService` | Scheduling | Reservations | Resolver precios vigentes, descontar y devolver cupos de una sesión. |
+| `IReservationEventHandler` | Reservations (define) | Ticketing (implementa con `TicketIssuer`) | Emitir boletos al confirmar y anularlos al cancelar. |
+| `AuditInterceptor` | Administration (Infrastructure) | Todos | Registrar en `AuditLogs` los cambios realizados por administradores. |
+
+Todas las modificaciones de una operación se confirman con un único `SaveChangesAsync`, por lo que reserva, cupo, pago y boletos quedan en la misma transacción.
 
 ## Patrones complementarios
 
@@ -69,17 +81,21 @@ Los contratos HTTP no expondrán directamente entidades de EF Core. Los DTO perm
 
 ### Strategy para pagos
 
-El módulo Reservations dependerá de una abstracción de pago. La primera implementación será `SimulatedPaymentStrategy`, que permitirá aprobar o rechazar una operación sin conectarse a una pasarela real.
+El módulo Reservations depende de `IPaymentStrategy`. La implementación actual es `SimulatedPaymentStrategy`, que aprueba la operación salvo que el cliente envíe `simulateRejection: true`, sin conectarse a una pasarela real ni recibir datos de tarjetas.
 
 Si el curso requiere otra simulación, podrá agregarse una estrategia sin cambiar las reglas de reserva.
 
 ### Result
 
-Los casos de uso devolverán un resultado explícito para éxitos y errores esperados como cupo insuficiente, reserva vencida o boleto ya utilizado. Las excepciones se reservarán para fallas inesperadas.
+Los casos de uso devuelven `Result` o `Result<T>` (`Riku.Domain.Common`) con un `Error` tipado (`Validation`, `NotFound`, `Conflict`, `Forbidden`, `Unauthorized`) para errores esperados como cupo insuficiente, reserva vencida o boleto ya utilizado. La API los traduce a `ProblemDetails` con el código del error (`code`). Las excepciones se reservan para fallas inesperadas y las maneja `GlobalExceptionHandler`.
 
 ### Optimistic Concurrency
 
-`VisitSessions` y `Reservations` utilizarán `rowversion`. EF Core detectará modificaciones concurrentes y el servicio responderá con un conflicto controlado, evitando sobreventa de cupos.
+`VisitSessions` y `Reservations` utilizan `rowversion`, y `Tickets.Status` es token de concurrencia. EF Core detecta modificaciones concurrentes; la creación de reservas reintenta hasta tres veces y luego responde con un conflicto controlado, evitando la sobreventa de cupos.
+
+### Background Service
+
+`ReservationExpirationWorker` (`BackgroundService` con `PeriodicTimer`) vence reservas pendientes dentro del mismo proceso. Cada ciclo crea su propio scope de DI y reutiliza el caso de uso `ReservationService.ExpireDueAsync`.
 
 ## Organización del frontend
 
