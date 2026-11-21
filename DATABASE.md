@@ -109,6 +109,7 @@ erDiagram
         datetime2 ExpiresAt
         datetime2 CreatedAt
         datetime2 ConfirmedAt
+        datetime2 CancelledAt
         rowversion RowVersion
     }
 
@@ -224,7 +225,9 @@ El precio vigente se selecciona por `ValidFrom` y `ValidTo`. Un precio de `0.00`
 | `ReservationItems` | Cantidades y precio congelado por tipo de entrada. |
 | `Payments` | Resultado del pago simulado. Existe como máximo uno por reserva. |
 
-Estados previstos para `Reservations`: `Pending`, `Confirmed`, `Expired` y `Cancelled`. Estados previstos para `Payments`: `Pending`, `Approved`, `Rejected` y `NotRequired`.
+Estados de `Reservations`: `Pending`, `Confirmed`, `Expired` y `Cancelled`. Estados de `Payments`: `Pending`, `Approved`, `Rejected` y `NotRequired`.
+
+`ExpiresAt` solo tiene valor mientras la reserva está `Pending`; `CancelledAt` registra el momento de la cancelación. Un pago rechazado puede reintentarse sobre la misma fila de `Payments`, conservando la regla de un pago por reserva.
 
 Una reserva gratuita puede confirmarse sin una fila en `Payments`. Para una reserva pagada, los boletos solo se emiten después de aprobar el pago simulado.
 
@@ -236,7 +239,7 @@ Una reserva gratuita puede confirmarse sin una fila en `Payments`. Para una rese
 | `TicketScans` | Historial de intentos de validación realizados por un administrador. |
 | `AuditLogs` | Registro de operaciones administrativas relevantes. |
 
-Estados previstos para `Tickets`: `Valid`, `Used`, `Cancelled` y `Expired`. No se elimina el historial de escaneos aunque un boleto cambie de estado.
+Estados de `Tickets`: `Valid`, `Used`, `Cancelled` y `Expired`. Resultados de `TicketScans`: `Accepted`, `AlreadyUsed`, `Cancelled`, `Expired` y `NotForToday`. No se elimina el historial de escaneos aunque un boleto cambie de estado.
 
 ## Cardinalidades
 
@@ -260,12 +263,24 @@ Estados previstos para `Tickets`: `Valid`, `Used`, `Cancelled` y `Expired`. No s
 - Índice en `Reservations(UserId, CreatedAt)` para el historial del visitante.
 - Índice en `Reservations(VisitSessionId, Status)` para calcular y consultar disponibilidad.
 - Índice en `TicketPrices(TicketTypeId, ValidFrom, ValidTo)` para resolver precios vigentes.
+- Índice compuesto único en `TicketTypes(MuseumId, Name)`.
+- Índice en `Reservations(Status, ExpiresAt)` para el proceso que vence reservas pendientes.
+- Índice en `TicketScans(TicketId, ScannedAt)` para el historial de validaciones.
 - Restricciones `CHECK`: importes no negativos, cantidades mayores que cero, `ReservedCapacity` entre cero y `Capacity`, y rangos de fechas y horas válidos.
-- `rowversion` en `VisitSessions` y `Reservations` permitirá detectar actualizaciones concurrentes.
+- `rowversion` en `VisitSessions` y `Reservations` detecta actualizaciones concurrentes. `Tickets.Status` actúa como token de concurrencia para que dos accesos no acepten la misma entrada.
+- Columnas opcionales: `Museums.Latitude/Longitude`, `OpeningHours.OpensAt/ClosesAt` (nulas si el día está cerrado), `TicketTypes.MinAge/MaxAge`, `TicketPrices.ValidTo` (vigencia abierta), `Reservations.ExpiresAt/ConfirmedAt/CancelledAt`, `Payments.PaidAt`, `Tickets.UsedAt`, `TicketScans.Notes` y `AuditLogs.UserId/OldValues/NewValues`.
+
+## Implementación
+
+El modelo está implementado con EF Core en `backend-riku/src/Riku.Infrastructure/Persistence/`:
+
+- `Configurations/`: una clase `IEntityTypeConfiguration` por tabla, agrupadas por módulo.
+- `Migrations/`: migración `InitialCreate` con tablas, índices, `CHECK` y los roles iniciales.
+- Convenciones: enums como `nvarchar(20)`, `DayOfWeek` como `tinyint`, fechas `datetime2` leídas como UTC e importes `decimal(10,2)`.
 
 ## Consistencia de cupos
 
-La creación de una reserva y el incremento de `ReservedCapacity` ocurrirán en una misma transacción. EF Core comprobará `RowVersion`; si otra operación consume el último cupo, la segunda reserva deberá responder con conflicto y solicitar al usuario que actualice la disponibilidad.
+La creación de una reserva y el incremento de `ReservedCapacity` ocurren en un mismo `SaveChanges` (una transacción). EF Core comprueba `RowVersion`; si otra operación modificó la sesión, el caso de uso reintenta hasta tres veces con datos frescos y, si ya no hay cupo, responde `409 Conflict`. Las pruebas de integración verifican que 12 reservas simultáneas sobre 5 cupos confirman exactamente 5.
 
-Las reservas `Pending` tendrán `ExpiresAt`. Cuando expiren, el sistema cambiará su estado a `Expired` y devolverá sus cupos. Esta operación se implementará posteriormente mediante un proceso en segundo plano dentro del mismo monolito.
+Las reservas `Pending` tienen `ExpiresAt` (15 minutos por defecto, `Reservations:PendingMinutes`). El proceso en segundo plano `ReservationExpirationWorker`, dentro del mismo monolito, cambia su estado a `Expired` y devuelve los cupos cada `Reservations:ExpirationIntervalSeconds`.
 

@@ -92,8 +92,8 @@
         {"name": "Address", "type": "nvarchar(300)"},
         {"name": "District", "type": "nvarchar(100)"},
         {"name": "City", "type": "nvarchar(100)"},
-        {"name": "Latitude", "type": "decimal(9,6)"},
-        {"name": "Longitude", "type": "decimal(9,6)"},
+        {"name": "Latitude", "type": "decimal(9,6) NULL"},
+        {"name": "Longitude", "type": "decimal(9,6) NULL"},
         {"name": "IsActive", "type": "bit"},
         {"name": "CreatedAt", "type": "datetime2"}
       ]
@@ -123,8 +123,8 @@
         {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
         {"name": "MuseumId", "type": "uniqueidentifier", "key": "fk", "references": "museums.Id"},
         {"name": "DayOfWeek", "type": "tinyint"},
-        {"name": "OpensAt", "type": "time"},
-        {"name": "ClosesAt", "type": "time"},
+        {"name": "OpensAt", "type": "time NULL"},
+        {"name": "ClosesAt", "type": "time NULL"},
         {"name": "IsClosed", "type": "bit"}
       ]
     },
@@ -157,8 +157,8 @@
         {"name": "MuseumId", "type": "uniqueidentifier", "key": "fk", "references": "museums.Id"},
         {"name": "Name", "type": "nvarchar(100)"},
         {"name": "Description", "type": "nvarchar(250)"},
-        {"name": "MinAge", "type": "smallint"},
-        {"name": "MaxAge", "type": "smallint"},
+        {"name": "MinAge", "type": "smallint NULL"},
+        {"name": "MaxAge", "type": "smallint NULL"},
         {"name": "IsActive", "type": "bit"}
       ]
     },
@@ -192,9 +192,10 @@
         {"name": "Status", "type": "nvarchar(20)"},
         {"name": "TotalAmount", "type": "decimal(10,2)"},
         {"name": "Currency", "type": "char(3)"},
-        {"name": "ExpiresAt", "type": "datetime2"},
+        {"name": "ExpiresAt", "type": "datetime2 NULL"},
         {"name": "CreatedAt", "type": "datetime2"},
         {"name": "ConfirmedAt", "type": "datetime2 NULL"},
+        {"name": "CancelledAt", "type": "datetime2 NULL"},
         {"name": "RowVersion", "type": "rowversion"}
       ]
     },
@@ -227,7 +228,7 @@
         {"name": "Status", "type": "nvarchar(20)"},
         {"name": "Amount", "type": "decimal(10,2)"},
         {"name": "Currency", "type": "char(3)"},
-        {"name": "Reference", "type": "nvarchar(100) UNIQUE NULL"},
+        {"name": "Reference", "type": "nvarchar(100) UNIQUE"},
         {"name": "PaidAt", "type": "datetime2 NULL"},
         {"name": "CreatedAt", "type": "datetime2"}
       ]
