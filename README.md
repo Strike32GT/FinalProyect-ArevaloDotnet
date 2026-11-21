@@ -46,16 +46,17 @@ Los pagos, correos y validaciones externas se simularán. El MVP no integrará u
   </tr>
 </table>
 
-Los íconos anteriores se encuentran versionados localmente en `docs/assets/technologies/`; el frontend ya usa React, TypeScript, Vite y Tailwind. ASP.NET Core, EF Core, SQL Server y Docker Compose corresponden a la siguiente etapa del monolito modular.
+Los íconos anteriores se encuentran versionados localmente en `docs/assets/technologies/`.
 
 | Área | Tecnología |
 |---|---|
 | Frontend | React 19, TypeScript, Vite y Tailwind CSS v4 |
-| Backend | ASP.NET Core .NET 10 |
-| Persistencia | Entity Framework Core |
-| Base de datos | SQL Server |
-| API | HTTP JSON documentada con OpenAPI |
-| Contenedores | Docker Compose en una etapa posterior |
+| Backend | ASP.NET Core .NET 10 (controllers, JWT, rate limiting, health checks) |
+| Persistencia | Entity Framework Core 10 |
+| Base de datos | SQL Server 2022 |
+| API | HTTP JSON documentada con OpenAPI y Scalar |
+| Pruebas | xUnit y Testcontainers (SQL Server real) |
+| Contenedores | Docker Compose (`sqlserver` + `api`) |
 | Rendimiento | k6, Prometheus y Grafana en una etapa posterior |
 
 ## Arquitectura
@@ -77,18 +78,34 @@ El código se mantiene en un monorepo. Monorepo describe la organización en Git
 
 ```text
 ProyectFinalDotnet/
-├── frontend-riku/       # SPA React existente
-├── backend-riku/        # Solución .NET futura
+├── frontend-riku/       # SPA React
+├── backend-riku/        # Solución .NET: monolito modular, migraciones y pruebas
 ├── docs/                # Diagramas complementarios
+├── docker-compose.yml   # SQL Server + API
+├── .env.example         # Variables requeridas por Docker Compose
 └── *.md                 # Documentación y reglas del proyecto
 ```
 
 ## Estado actual
 
 - El frontend inicia con login/registro y contiene entornos diferenciados de visitante y administrador, rutas, paginación local, carrito lateral, catálogo, noticias, pago simulado, reservas, boletos y CRUD en memoria.
+- El backend está implementado en `backend-riku/` con los seis módulos: registro y login con JWT, catálogo, sesiones y tarifas, reservas con control de cupos, pago simulado, vencimiento automático, emisión y validación de boletos, panel y auditoría. La referencia de endpoints está en [backend-riku/README.md](backend-riku/README.md).
+- La migración `InitialCreate` crea el modelo completo de SQL Server. Los datos de demostración y el administrador inicial se configuran por variables de entorno.
+- Hay 39 pruebas unitarias de dominio y 15 pruebas de integración contra SQL Server real, que incluyen reservas concurrentes sin sobreventa.
+- Pendiente: conectar el frontend a la API (hoy usa datos simulados) y las pruebas de rendimiento con k6.
 - El logo de Riku se encuentra en `frontend-riku/src/assets/riku-logo-concept.png`.
-- La arquitectura, el modelo relacional y los patrones están documentados.
-- El backend, SQL Server, Docker Compose, migraciones y pruebas se implementarán en las siguientes etapas.
+
+## Inicio rápido del backend
+
+Requisitos: Docker. Desde la raíz del repositorio:
+
+```powershell
+Copy-Item .env.example .env
+# Edita .env: MSSQL_SA_PASSWORD, JWT_SIGNING_KEY, ADMIN_EMAIL y ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+La API queda en `http://localhost:8080` (salud en `/health/ready`). Para desarrollo con `dotnet run`, pruebas y migraciones, consulta [COMMANDS.md](COMMANDS.md).
 
 ## Inicio rápido del frontend
 
@@ -111,7 +128,7 @@ La lista completa, incluyendo comandos futuros del backend, Docker y rendimiento
 
 ## Base de datos
 
-Riku utilizará SQL Server con un modelo para usuarios, roles, museos, horarios, sesiones, tarifas, reservas, pagos simulados, boletos y auditoría.
+Riku utiliza SQL Server con un modelo para usuarios, roles, museos, horarios, sesiones, tarifas, reservas, pagos simulados, boletos y auditoría.
 
 - [Modelo, relaciones y reglas](DATABASE.md)
 - [ERD interactivo](docs/diagrams/database/riku-erd.html)
@@ -120,6 +137,7 @@ Riku utilizará SQL Server con un modelo para usuarios, roles, museos, horarios,
 
 | Documento | Contenido |
 |---|---|
+| [backend-riku/README.md](backend-riku/README.md) | Estructura del backend, configuración, despliegue y endpoints. |
 | [ARCHIDECTURE.md](ARCHIDECTURE.md) | Arquitectura del sistema, módulos y alternativas evaluadas. |
 | [DATABASE.md](DATABASE.md) | Tablas, relaciones, restricciones y consistencia de cupos. |
 | [PTR_DESIGN.md](PTR_DESIGN.md) | Patrones de implementación de frontend y backend. |

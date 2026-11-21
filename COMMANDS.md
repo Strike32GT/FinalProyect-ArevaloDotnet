@@ -35,9 +35,9 @@ npm run preview
 
 `frontend-riku/package.json` todavía no contiene un script de pruebas. No ejecutar `npm test` hasta incorporar y configurar un framework de pruebas.
 
-## Backend futuro
+## Backend
 
-> Estos comandos se habilitarán cuando exista `backend-riku/Riku.sln`.
+Requisitos: SDK .NET 10, Docker y la herramienta `dotnet-ef` (`dotnet tool install --global dotnet-ef`). Más detalle en [backend-riku/README.md](backend-riku/README.md).
 
 ### Restaurar, compilar y ejecutar
 
@@ -47,34 +47,67 @@ dotnet build backend-riku/Riku.sln --no-restore
 dotnet run --project backend-riku/src/Riku.Api/Riku.Api.csproj
 ```
 
-### Pruebas y formato
+La ejecución local necesita la cadena `ConnectionStrings:Riku` en secretos de usuario o variable de entorno:
 
 ```powershell
-dotnet test backend-riku/Riku.sln --no-build
+dotnet user-secrets set "ConnectionStrings:Riku" "Server=127.0.0.1,1433;Database=Riku;User Id=sa;Password=<MSSQL_SA_PASSWORD>;TrustServerCertificate=true" --project backend-riku/src/Riku.Api
+```
+
+Documentación interactiva en desarrollo: `http://localhost:5181/scalar/v1`.
+
+### Pruebas y formato
+
+Las pruebas de integración levantan un SQL Server temporal con Testcontainers, por lo que Docker debe estar en ejecución.
+
+```powershell
+dotnet test backend-riku/Riku.sln
+dotnet test backend-riku/tests/Riku.UnitTests/Riku.UnitTests.csproj
 dotnet format backend-riku/Riku.sln --verify-no-changes
+dotnet build backend-riku/Riku.sln -c Release
 ```
 
 ### Entity Framework Core
 
-> Requiere la herramienta `dotnet-ef` y los proyectos de infraestructura y API creados.
+La fábrica de diseño lee `ConnectionStrings__Riku` del entorno, por lo que no requiere levantar la API.
 
 ```powershell
-dotnet ef migrations add InitialCreate --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj --startup-project backend-riku/src/Riku.Api/Riku.Api.csproj --output-dir Persistence/Migrations
-dotnet ef database update --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj --startup-project backend-riku/src/Riku.Api/Riku.Api.csproj
-dotnet ef migrations list --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj --startup-project backend-riku/src/Riku.Api/Riku.Api.csproj
+dotnet ef migrations add <Nombre> --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj --output-dir Persistence/Migrations
+dotnet ef migrations list --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj
+dotnet ef database update --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj
+dotnet ef migrations script --idempotent --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj -o riku-migrations.sql
+dotnet ef migrations bundle --project backend-riku/src/Riku.Infrastructure/Riku.Infrastructure.csproj -o efbundle.exe
 ```
 
 No crear ni aplicar migraciones si `DATABASE.md` no refleja previamente el cambio del modelo.
 
-## SQL Server con Docker
+## Docker Compose
 
-> Estos comandos se habilitarán cuando exista `docker-compose.yml` con el servicio `sqlserver`.
+`docker-compose.yml` define `sqlserver` y `api`. Antes de usarlo:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Completa en `.env` al menos `MSSQL_SA_PASSWORD`, `JWT_SIGNING_KEY`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Para generar una clave JWT:
+
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+```
+
+### Solo SQL Server (desarrollo con `dotnet run`)
 
 ```powershell
 docker compose up -d sqlserver
-docker compose ps
 docker compose logs sqlserver
 docker compose stop sqlserver
+```
+
+### Stack completo (producción o prueba integral)
+
+```powershell
+docker compose up -d --build
+docker compose ps
+docker compose logs -f api
 ```
 
 Para detener todos los servicios sin eliminar volúmenes:
@@ -83,7 +116,13 @@ Para detener todos los servicios sin eliminar volúmenes:
 docker compose stop
 ```
 
-Las credenciales deben configurarse mediante variables de entorno locales y un archivo ignorado por Git. Nunca se registran contraseñas reales en Markdown ni en `appsettings.json` versionado.
+Para eliminar contenedores y la base de datos local (irreversible):
+
+```powershell
+docker compose down -v
+```
+
+Las credenciales se configuran mediante `.env` (ignorado por Git), variables de entorno o secretos de usuario. Nunca se registran contraseñas reales en Markdown ni en `appsettings.json` versionado.
 
 ## Pruebas de rendimiento
 
@@ -107,7 +146,7 @@ k6 run tests/performance/smoke.js
 ### Carga de reservas
 
 ```powershell
-$env:BASE_URL = "https://localhost:7001"
+$env:BASE_URL = "http://localhost:8080"
 k6 run tests/performance/reservations-load.js
 ```
 
