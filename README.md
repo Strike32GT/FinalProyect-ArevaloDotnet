@@ -8,6 +8,8 @@
 
 <p align="center">Explora museos nacionales y privados, reserva entradas y accede a la cultura desde una sola plataforma.</p>
 
+<p align="center"><strong>Demo pública:</strong> <a href="https://riku-museos.runasp.net">Web de Riku</a> · <a href="https://riku-museos-api.runasp.net">API de Riku</a></p>
+
 Riku es el **proyecto final del curso de .NET**. Demuestra una integración completa entre React, ASP.NET Core y SQL Server mediante una SPA para visitantes y un panel administrativo.
 
 ## Equipo del proyecto
@@ -40,6 +42,8 @@ Roles:
 - **Administrador:** gestiona museos, horarios, tipos de entrada y su historial de tarifas, usuarios, reservas y validaciones.
 
 Stripe Checkout se integra únicamente en modo de prueba; Yape permanece como simulación académica. No se procesan pagos reales ni se almacenan tarjetas.
+
+Para validar el flujo de Stripe Checkout en sandbox se utilizan las [tarjetas de prueba oficiales de Stripe](https://docs.stripe.com/testing); no se deben introducir tarjetas reales.
 
 Las entradas a museos nacionales son gratuitas, pero el visitante debe reservar una sesión con cupo disponible para recibir su boleto.
 
@@ -112,6 +116,7 @@ ProyectFinalDotnet/
 
 - El frontend React consume el catálogo, disponibilidad, autenticación, perfil, reservas, Stripe Checkout de prueba, Yape simulado y boletos de la API. Los datos dependen de que SQL Server y el backend estén activos.
 - El backend está implementado en `backend-riku/` con los seis módulos: registro y login con JWT, catálogo, sesiones y tarifas, reservas con control de cupos, Stripe de prueba, Yape simulado, vencimiento automático, emisión y validación de boletos, analítica administrativa y auditoría. La referencia de endpoints está en [backend-riku/README.md](backend-riku/README.md).
+- La demostración académica está desplegada en MonsterASP: [frontend](https://riku-museos.runasp.net), [API](https://riku-museos-api.runasp.net) y [health check](https://riku-museos-api.runasp.net/health/live). Ambos orígenes fuerzan HTTPS; la base SQL Server restaurada, Google OAuth y el webhook de Stripe en modo prueba se configuran fuera del repositorio.
 - La migración `InitialCreate` crea el modelo completo de SQL Server. Los datos de demostración se cargan en desarrollo y el administrador inicial se configura con Secret Manager de .NET.
 - La analítica administrativa consulta SQL Server mediante agregaciones EF Core para periodos Semanal (7 días), Mensual (30 días) y Anual (90 días). Resumen combina indicadores con tendencias y distribuciones, mientras Museos, Horarios, Tarifas, Reservas y Usuarios ofrecen vistas de Gestión y Estadísticas enlazables.
 - Las estadísticas usan Chart.js solo como representación: incluyen estados de carga, error y vacío, indicadores de variación y una tabla semántica alternativa por gráfico. Desde cada vista analítica se puede generar el reporte del módulo en PDF o Excel; el reporte de Resumen incorpora una sección u hoja por módulo.
@@ -170,7 +175,7 @@ Riku utiliza SQL Server con un modelo para usuarios, roles, museos, horarios, se
 | [ARCHIDECTURE.md](ARCHIDECTURE.md) | Arquitectura del sistema, módulos y alternativas evaluadas. |
 | [DATABASE.md](DATABASE.md) | Tablas, relaciones, restricciones y consistencia de cupos. |
 | [Flujo interactivo de Riku](docs/diagrams/architecture/riku-system-flow.html) | Comunicación entre SPA, API, módulos, SQL Server, Google y Stripe. |
-| [MER interactivo](docs/diagrams/database/riku-erd.html) | Modelo físico de las 16 tablas con claves, tipos y cardinalidades. |
+| [MER interactivo](docs/diagrams/database/riku-erd.html) | Modelo físico de las 17 tablas con claves, tipos y cardinalidades. |
 | [PTR_DESIGN.md](PTR_DESIGN.md) | Patrones de implementación de frontend y backend. |
 | [MEMORY.md](MEMORY.md) | Contexto estable, decisiones y estado actual. |
 | [COMMANDS.md](COMMANDS.md) | Comandos disponibles y previstos. |
