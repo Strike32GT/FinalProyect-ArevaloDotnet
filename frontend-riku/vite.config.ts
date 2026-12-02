@@ -10,4 +10,10 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  server: {
+    proxy: {
+      '/api': { target: process.env.RIKU_API_URL ?? 'http://localhost:5181', changeOrigin: true },
+      '/health': { target: process.env.RIKU_API_URL ?? 'http://localhost:5181', changeOrigin: true },
+    },
+  },
 })

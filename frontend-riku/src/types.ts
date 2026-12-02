@@ -9,6 +9,8 @@ export type Museum = {
   name: string
   kind: MuseumKind
   district: string
+  address?: string
+  city?: string
   description: string
   image: string
   active: boolean
@@ -22,6 +24,7 @@ export type VisitSession = {
   capacity: number
   available: number
   price: number
+  ticketTypes?: { id: string; name: TicketCategory; price: number }[]
 }
 
 export type CartItem = {
@@ -29,11 +32,13 @@ export type CartItem = {
   sessionId: string
   museumId: string
   museumName: string
+  museumKind: MuseumKind
   date: string
   time: string
   quantity: number
   unitPrice: number
   ticketCategory: TicketCategory
+  ticketTypeId?: string
 }
 
 export type Reservation = {
@@ -60,6 +65,20 @@ export type Ticket = {
   holder: string
   category: TicketCategory
   status: TicketStatus
+}
+
+export type TicketPrice = { id: string; amount: number; currency: string; validFrom: string; validTo: string | null; active: boolean }
+
+export type MuseumTicketType = {
+  id: string
+  museumId: string
+  name: string
+  description: string
+  minAge: number | null
+  maxAge: number | null
+  active: boolean
+  currentPrice: TicketPrice | null
+  prices: TicketPrice[]
 }
 
 export type AppUser = {

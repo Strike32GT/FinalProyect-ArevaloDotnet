@@ -24,17 +24,34 @@
 ::view-transition-new(persistent-nav), ::view-transition-group(persistent-nav) { animation: none; }
 @keyframes riku-fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes riku-fade-out { from { opacity: 1; } to { opacity: 0; } }
-.riku-title-reveal { animation: 700ms cubic-bezier(.16, 1, .3, 1) both riku-title-reveal; }
 @keyframes riku-title-reveal { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
-.riku-admin-enter { animation: 380ms cubic-bezier(.16, 1, .3, 1) both riku-admin-enter; }
 @keyframes riku-admin-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes riku-card-enter { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes riku-metric-arrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .riku-title-reveal { animation: 700ms cubic-bezier(.16, 1, .3, 1) both riku-title-reveal; }
+  .riku-admin-enter { animation: 380ms cubic-bezier(.16, 1, .3, 1) both riku-admin-enter; }
+  .riku-admin-stagger > * { animation: 420ms cubic-bezier(.16, 1, .3, 1) both riku-card-enter; }
+  .riku-admin-stagger > *:nth-child(2) { animation-delay: 55ms; }
+  .riku-admin-stagger > *:nth-child(3) { animation-delay: 110ms; }
+  .riku-metric-arrow { animation: 900ms ease-in-out 2 riku-metric-arrow; }
+}
+.riku-modal { width: calc(100% - 2rem); max-height: 90vh; margin: auto; padding: 0; border: 0; background: transparent; color: inherit; overscroll-behavior: contain; }
+.riku-modal::backdrop { overflow: hidden; background: rgb(6 78 59 / .48); backdrop-filter: blur(4px); overscroll-behavior: contain; }
 .riku-print-tickets { display: none; }
+.riku-ticket-flip { min-height: 23.75rem; perspective: 1100px; }
+.riku-ticket-flip-inner { position: relative; min-height: inherit; transform-style: preserve-3d; transition: transform 560ms cubic-bezier(.2, .8, .2, 1); }
+.riku-ticket-flip-inner.is-flipped { transform: rotateY(180deg); }
+.riku-ticket-flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.riku-ticket-back { transform: rotateY(180deg); }
 @media print {
   .riku-no-print, header, footer { display: none !important; }
   .riku-print-tickets { display: grid; gap: 1rem; }
   .riku-print-tickets > article { break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  .riku-title-reveal, .riku-admin-enter, .riku-admin-stagger > *, .riku-metric-arrow { animation: none; }
+  .riku-ticket-flip-inner { transition: none; }
   ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
