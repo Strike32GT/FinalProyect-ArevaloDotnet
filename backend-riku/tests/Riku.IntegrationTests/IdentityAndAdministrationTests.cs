@@ -75,7 +75,7 @@ public sealed class IdentityAndAdministrationTests(RikuApiFactory factory)
     }
 
     [Fact]
-    public async Task Deactivated_user_token_is_rejected_immediately()
+    public async Task Deleted_user_token_is_rejected_immediately()
     {
         var admin = await factory.CreateAdminClientAsync();
         var (visitor, auth) = await factory.CreateVisitorAsync();
@@ -96,10 +96,38 @@ public sealed class IdentityAndAdministrationTests(RikuApiFactory factory)
         var museum = (await created.Content.ReadFromJsonAsync<MuseumDetailDto>(Json))!;
 
         var logs = await admin.GetFromJsonAsync<PagedResult<AuditLogDto>>("/api/admin/audit-logs?entityName=Museum&pageSize=100", Json);
-        var dashboard = await admin.GetFromJsonAsync<DashboardDto>("/api/admin/dashboard", Json);
+        var dashboard = await admin.GetFromJsonAsync<DashboardAnalyticsDto>("/api/admin/dashboard", Json);
 
         Assert.Contains(logs!.Items, log => log.EntityId == museum.Id.ToString() && log.Action == "Added" && log.UserEmail == RikuApiFactory.AdminEmail);
-        Assert.True(dashboard!.ActiveMuseums >= 1);
+        Assert.Equal(30, dashboard!.Period.Days);
+        Assert.Contains(dashboard.Modules, module => module.Scope == "museums" && module.Secondary.Current >= 1);
+    }
+
+    [Theory]
+    [InlineData("/api/admin/dashboard?days=7")]
+    [InlineData("/api/admin/analytics/museums?days=30")]
+    [InlineData("/api/admin/analytics/sessions?days=30")]
+    [InlineData("/api/admin/analytics/prices?days=30")]
+    [InlineData("/api/admin/analytics/reservations?days=30")]
+    [InlineData("/api/admin/analytics/users?days=90")]
+    public async Task Analytics_endpoints_return_period_data_for_administrator(string path)
+    {
+        var response = await (await factory.CreateAdminClientAsync()).GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType!.MediaType);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(14)]
+    [InlineData(365)]
+    public async Task Analytics_rejects_unsupported_periods_with_problem_details(int days)
+    {
+        var response = await (await factory.CreateAdminClientAsync()).GetAsync($"/api/admin/analytics/museums?days={days}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType!.MediaType);
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using Riku.Application.Common;
 using Riku.Application.Reservations;
 using Riku.Application.Scheduling;
 using Riku.Application.Ticketing;
+using Riku.Domain.Catalog;
 using Riku.Domain.Reservations;
 using Riku.Domain.Ticketing;
 using Riku.Infrastructure.Persistence;
@@ -46,7 +47,7 @@ public sealed class ReservationFlowTests(RikuApiFactory factory)
         Assert.Equal(2, afterReserve!.AvailableCapacity);
 
         // Pago rechazado y luego aprobado.
-        var rejected = await (await visitor.PostAsJsonAsync($"/api/reservations/{reservation.Id}/payments", new PayReservationRequest("Card", SimulateRejection: true), Json))
+        var rejected = await (await visitor.PostAsJsonAsync($"/api/reservations/{reservation.Id}/payments", new PayReservationRequest("Yape", SimulateRejection: true), Json))
             .Content.ReadFromJsonAsync<ReservationDto>(Json);
         Assert.Equal(PaymentStatus.Rejected, rejected!.PaymentStatus);
         Assert.Equal(ReservationStatus.Pending, rejected.Status);
@@ -114,16 +115,40 @@ public sealed class ReservationFlowTests(RikuApiFactory factory)
     }
 
     [Fact]
+    public async Task Last_available_ticket_is_assigned_to_only_one_concurrent_visitor()
+    {
+        var admin = await factory.CreateAdminClientAsync();
+        var museum = await TestCatalog.CreateAsync(admin, capacity: 1);
+        var visitors = await Task.WhenAll(factory.CreateVisitorAsync(), factory.CreateVisitorAsync());
+
+        var responses = await Task.WhenAll(visitors.Select(visitor => visitor.Client.PostAsJsonAsync("/api/reservations",
+            new CreateReservationRequest(museum.SessionId, [new ReservationItemRequest(museum.AdultTypeId, 1)]), Json)));
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        var rejected = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Conflict);
+        var problem = await rejected.Content.ReadFromJsonAsync<Dictionary<string, object>>(Json);
+        Assert.Equal("session.insufficient_capacity", problem!["code"].ToString());
+
+        var session = await factory.CreateClient().GetFromJsonAsync<SessionDto>($"/api/sessions/{museum.SessionId}", Json);
+        Assert.Equal(1, session!.ReservedCapacity);
+        Assert.Equal(0, session.AvailableCapacity);
+    }
+
+    [Fact]
     public async Task Free_reservation_is_confirmed_and_issues_tickets_without_payment()
     {
         var admin = await factory.CreateAdminClientAsync();
-        var museum = await TestCatalog.CreateAsync(admin, adultPrice: 0m, childPrice: 0m);
+        var museum = await TestCatalog.CreateAsync(admin, adultPrice: 30m, childPrice: 15m, museumType: MuseumType.National);
         var (visitor, _) = await factory.CreateVisitorAsync();
+
+        var publicSession = await factory.CreateClient().GetFromJsonAsync<SessionDto>($"/api/sessions/{museum.SessionId}", Json);
+        Assert.All(publicSession!.Prices, price => Assert.Equal(0m, price.Amount));
 
         var response = await visitor.PostAsJsonAsync("/api/reservations", new CreateReservationRequest(museum.SessionId, [new ReservationItemRequest(museum.ChildTypeId, 2)]), Json);
         var reservation = (await response.Content.ReadFromJsonAsync<ReservationDto>(Json))!;
 
         Assert.Equal(ReservationStatus.Confirmed, reservation.Status);
+        Assert.Equal(0m, reservation.TotalAmount);
         Assert.Equal(PaymentStatus.NotRequired, reservation.PaymentStatus);
         Assert.Null(reservation.Payment);
 
@@ -173,7 +198,7 @@ public sealed class ReservationFlowTests(RikuApiFactory factory)
         var current = await visitor.GetFromJsonAsync<ReservationDto>($"/api/reservations/{reservation.Id}", Json);
         Assert.Equal(ReservationStatus.Expired, current!.Status);
 
-        var payment = await visitor.PostAsJsonAsync($"/api/reservations/{reservation.Id}/payments", new PayReservationRequest("Card"), Json);
+        var payment = await visitor.PostAsJsonAsync($"/api/reservations/{reservation.Id}/payments", new PayReservationRequest("Yape"), Json);
         Assert.Equal(HttpStatusCode.Conflict, payment.StatusCode);
 
         var session = await factory.CreateClient().GetFromJsonAsync<SessionDto>($"/api/sessions/{museum.SessionId}", Json);
@@ -195,5 +220,17 @@ public sealed class ReservationFlowTests(RikuApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/reservations/{reservation.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.PostAsync($"/api/reservations/{reservation.Id}/cancel", null)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync($"/api/admin/reservations/{reservation.Id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Stripe_checkout_is_reported_as_unavailable_without_secrets_and_yape_remains_available()
+    {
+        var (visitor, _) = await factory.CreateVisitorAsync();
+
+        var methods = await visitor.GetFromJsonAsync<PaymentMethodsDto>("/api/reservations/payment-methods", Json);
+        Assert.NotNull(methods);
+        Assert.False(methods!.StripeAvailable);
+        Assert.True(methods.YapeAvailable);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync("/api/reservations/payment-methods")).StatusCode);
     }
 }

@@ -9,7 +9,7 @@ public sealed class ReservationTests
     private static readonly Guid Child = Guid.NewGuid();
 
     private static Reservation Create(params ReservationLine[] lines) =>
-        Reservation.Create(Guid.NewGuid(), Guid.NewGuid(), "RIKU-TEST0001", lines, "PEN", Now, TimeSpan.FromMinutes(15)).Value;
+        Reservation.Create(Guid.NewGuid(), Guid.NewGuid(), "RIKU-TEST0001", lines, "PEN", Now, TimeSpan.FromMinutes(30)).Value;
 
     [Fact]
     public void Paid_reservation_starts_pending_with_expiration_and_frozen_prices()
@@ -19,7 +19,7 @@ public sealed class ReservationTests
         Assert.Equal(ReservationStatus.Pending, reservation.Status);
         Assert.Equal(75m, reservation.TotalAmount);
         Assert.Equal(3, reservation.TotalQuantity);
-        Assert.Equal(Now.AddMinutes(15), reservation.ExpiresAt);
+        Assert.Equal(Now.AddMinutes(30), reservation.ExpiresAt);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class ReservationTests
     {
         var reservation = Create(new ReservationLine(Adult, 1, 30m));
 
-        var payment = reservation.RegisterPayment(PaymentMethods.Card, approved: true, "SIM-1", Now.AddMinutes(1));
+        var payment = reservation.RegisterPayment(PaymentMethods.Stripe, approved: true, "STRIPE-1", Now.AddMinutes(1));
 
         Assert.Equal(PaymentStatus.Approved, payment.Value.Status);
         Assert.Equal(30m, payment.Value.Amount);
@@ -69,7 +69,7 @@ public sealed class ReservationTests
     {
         var reservation = Create(new ReservationLine(Adult, 1, 30m));
 
-        var rejected = reservation.RegisterPayment(PaymentMethods.Card, approved: false, "SIM-1", Now.AddMinutes(1));
+        var rejected = reservation.RegisterPayment(PaymentMethods.Yape, approved: false, "YAPE-1", Now.AddMinutes(1));
         Assert.Equal(PaymentStatus.Rejected, rejected.Value.Status);
         Assert.Equal(ReservationStatus.Pending, reservation.Status);
 
@@ -85,7 +85,7 @@ public sealed class ReservationTests
     {
         var reservation = Create(new ReservationLine(Adult, 1, 30m));
 
-        var result = reservation.RegisterPayment(PaymentMethods.Card, approved: true, "SIM-1", Now.AddMinutes(16));
+        var result = reservation.RegisterPayment(PaymentMethods.Stripe, approved: true, "STRIPE-1", Now.AddMinutes(31));
 
         Assert.Equal("reservation.expired", result.Error!.Code);
     }
@@ -96,7 +96,7 @@ public sealed class ReservationTests
         var reservation = Create(new ReservationLine(Adult, 1, 30m));
 
         Assert.False(reservation.Expire(Now.AddMinutes(5)));
-        Assert.True(reservation.Expire(Now.AddMinutes(15)));
+        Assert.True(reservation.Expire(Now.AddMinutes(30)));
         Assert.Equal(ReservationStatus.Expired, reservation.Status);
     }
 

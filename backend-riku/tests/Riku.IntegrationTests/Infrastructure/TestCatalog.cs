@@ -10,11 +10,11 @@ public sealed record TestMuseum(Guid MuseumId, Guid SessionId, Guid AdultTypeId,
 /// <summary>Crea museos, tarifas y sesiones mediante la API administrativa.</summary>
 public static class TestCatalog
 {
-    public static async Task<TestMuseum> CreateAsync(HttpClient admin, decimal adultPrice = 30m, decimal childPrice = 15m, int capacity = 10, int daysAhead = 3)
+    public static async Task<TestMuseum> CreateAsync(HttpClient admin, decimal adultPrice = 30m, decimal childPrice = 15m, int capacity = 10, int daysAhead = 3, MuseumType museumType = MuseumType.Private)
     {
         var name = $"Museo de prueba {Guid.NewGuid():N}";
         var museumResponse = await admin.PostAsJsonAsync("/api/admin/museums", new MuseumUpsertRequest(
-            name, null, MuseumType.National, "Museo creado por pruebas de integración.", "Av. Prueba 123", "Miraflores", "Lima", -12.12m, -77.03m), RikuApiFactory.Json);
+            name, null, museumType, "Museo creado por pruebas de integración.", "Av. Prueba 123", "Miraflores", "Lima", -12.12m, -77.03m), RikuApiFactory.Json);
         museumResponse.EnsureSuccessStatusCode();
         var museum = (await museumResponse.Content.ReadFromJsonAsync<MuseumDetailDto>(RikuApiFactory.Json))!;
 
