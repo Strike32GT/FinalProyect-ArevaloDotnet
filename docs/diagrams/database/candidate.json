@@ -3,7 +3,7 @@
   "diagram_type": "erd",
   "meta": {
     "title": "Modelo relacional de Riku",
-    "subtitle": "SQL Server · Identidad, catálogo, disponibilidad, reservas y entradas",
+    "subtitle": "SQL Server · 16 tablas para identidad, catálogo, reservas, entradas y contenido",
     "locale": "es",
     "output": "docs/diagrams/database/riku-erd.html",
     "quality_profile": "standard",
@@ -11,20 +11,42 @@
       {
         "id": "identity-catalog",
         "label": "Identidad y catálogo",
-        "focus": ["users", "roles", "user_roles", "museums", "museum_images", "opening_hours"],
+        "focus": [
+          "users",
+          "roles",
+          "user_roles",
+          "museums",
+          "museum_images",
+          "opening_hours"
+        ],
         "note": "Usuarios y roles controlan el acceso; el catálogo describe los museos y sus horarios habituales."
       },
       {
         "id": "booking",
         "label": "Reserva y disponibilidad",
-        "focus": ["museums", "visit_sessions", "ticket_types", "ticket_prices", "reservations", "reservation_items", "payments"],
+        "focus": [
+          "museums",
+          "visit_sessions",
+          "ticket_types",
+          "ticket_prices",
+          "reservations",
+          "reservation_items",
+          "payments"
+        ],
         "note": "La sesión controla el cupo y cada detalle conserva el precio aplicado al reservar."
       },
       {
         "id": "admission",
         "label": "Emisión y acceso",
-        "focus": ["reservation_items", "tickets", "ticket_scans", "users", "audit_logs"],
-        "note": "Cada unidad reservada puede emitir un boleto; los intentos de validación quedan registrados."
+        "focus": [
+          "reservation_items",
+          "tickets",
+          "ticket_scans",
+          "users",
+          "audit_logs",
+          "news_articles"
+        ],
+        "note": "Cada unidad reservada emite un boleto; Administración conserva auditoría y noticias editoriales."
       }
     ]
   },
@@ -43,14 +65,44 @@
       "row": 0,
       "col": 0,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "Email", "type": "nvarchar(320)", "key": "uk"},
-        {"name": "PasswordHash", "type": "nvarchar(512)"},
-        {"name": "FirstName", "type": "nvarchar(100)"},
-        {"name": "LastName", "type": "nvarchar(100)"},
-        {"name": "IsActive", "type": "bit"},
-        {"name": "CreatedAt", "type": "datetime2"},
-        {"name": "UpdatedAt", "type": "datetime2"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "Email",
+          "type": "nvarchar(320)",
+          "key": "uk"
+        },
+        {
+          "name": "PasswordHash",
+          "type": "nvarchar(512)"
+        },
+        {
+          "name": "FirstName",
+          "type": "nvarchar(100)"
+        },
+        {
+          "name": "LastName",
+          "type": "nvarchar(100)"
+        },
+        {
+          "name": "AvatarUrl",
+          "type": "nvarchar(2048) NULL"
+        },
+        {
+          "name": "IsActive",
+          "type": "bit"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime2"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "datetime2"
+        }
       ]
     },
     {
@@ -60,9 +112,20 @@
       "row": 1,
       "col": 0,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "Name", "type": "nvarchar(50)", "key": "uk"},
-        {"name": "Description", "type": "nvarchar(250)"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "Name",
+          "type": "nvarchar(50)",
+          "key": "uk"
+        },
+        {
+          "name": "Description",
+          "type": "nvarchar(250)"
+        }
       ]
     },
     {
@@ -72,9 +135,28 @@
       "row": 2,
       "col": 0,
       "attributes": [
-        {"name": "UserId", "type": "uniqueidentifier", "key": ["pk", "fk"], "references": "users.Id"},
-        {"name": "RoleId", "type": "uniqueidentifier", "key": ["pk", "fk"], "references": "roles.Id"},
-        {"name": "AssignedAt", "type": "datetime2"}
+        {
+          "name": "UserId",
+          "type": "uniqueidentifier",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "users.Id"
+        },
+        {
+          "name": "RoleId",
+          "type": "uniqueidentifier",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "roles.Id"
+        },
+        {
+          "name": "AssignedAt",
+          "type": "datetime2"
+        }
       ]
     },
     {
@@ -84,18 +166,56 @@
       "row": 0,
       "col": 1,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "Name", "type": "nvarchar(200)"},
-        {"name": "Slug", "type": "nvarchar(220)", "key": "uk"},
-        {"name": "MuseumType", "type": "nvarchar(20)"},
-        {"name": "Description", "type": "nvarchar(max)"},
-        {"name": "Address", "type": "nvarchar(300)"},
-        {"name": "District", "type": "nvarchar(100)"},
-        {"name": "City", "type": "nvarchar(100)"},
-        {"name": "Latitude", "type": "decimal(9,6) NULL"},
-        {"name": "Longitude", "type": "decimal(9,6) NULL"},
-        {"name": "IsActive", "type": "bit"},
-        {"name": "CreatedAt", "type": "datetime2"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "Name",
+          "type": "nvarchar(200)"
+        },
+        {
+          "name": "Slug",
+          "type": "nvarchar(220)",
+          "key": "uk"
+        },
+        {
+          "name": "MuseumType",
+          "type": "nvarchar(20)"
+        },
+        {
+          "name": "Description",
+          "type": "nvarchar(max)"
+        },
+        {
+          "name": "Address",
+          "type": "nvarchar(300)"
+        },
+        {
+          "name": "District",
+          "type": "nvarchar(100)"
+        },
+        {
+          "name": "City",
+          "type": "nvarchar(100)"
+        },
+        {
+          "name": "Latitude",
+          "type": "decimal(9,6) NULL"
+        },
+        {
+          "name": "Longitude",
+          "type": "decimal(9,6) NULL"
+        },
+        {
+          "name": "IsActive",
+          "type": "bit"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime2"
+        }
       ]
     },
     {
@@ -105,12 +225,33 @@
       "row": 1,
       "col": 1,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "MuseumId", "type": "uniqueidentifier", "key": "fk", "references": "museums.Id"},
-        {"name": "Url", "type": "nvarchar(2048)"},
-        {"name": "AltText", "type": "nvarchar(250)"},
-        {"name": "DisplayOrder", "type": "int"},
-        {"name": "IsCover", "type": "bit"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "MuseumId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "museums.Id"
+        },
+        {
+          "name": "Url",
+          "type": "nvarchar(2048)"
+        },
+        {
+          "name": "AltText",
+          "type": "nvarchar(250)"
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "int"
+        },
+        {
+          "name": "IsCover",
+          "type": "bit"
+        }
       ]
     },
     {
@@ -120,12 +261,33 @@
       "row": 2,
       "col": 1,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "MuseumId", "type": "uniqueidentifier", "key": "fk", "references": "museums.Id"},
-        {"name": "DayOfWeek", "type": "tinyint"},
-        {"name": "OpensAt", "type": "time NULL"},
-        {"name": "ClosesAt", "type": "time NULL"},
-        {"name": "IsClosed", "type": "bit"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "MuseumId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "museums.Id"
+        },
+        {
+          "name": "DayOfWeek",
+          "type": "tinyint"
+        },
+        {
+          "name": "OpensAt",
+          "type": "time NULL"
+        },
+        {
+          "name": "ClosesAt",
+          "type": "time NULL"
+        },
+        {
+          "name": "IsClosed",
+          "type": "bit"
+        }
       ]
     },
     {
@@ -135,15 +297,45 @@
       "row": 0,
       "col": 2,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "MuseumId", "type": "uniqueidentifier", "key": "fk", "references": "museums.Id"},
-        {"name": "VisitDate", "type": "date"},
-        {"name": "StartsAt", "type": "time"},
-        {"name": "EndsAt", "type": "time"},
-        {"name": "Capacity", "type": "int"},
-        {"name": "ReservedCapacity", "type": "int"},
-        {"name": "Status", "type": "nvarchar(20)"},
-        {"name": "RowVersion", "type": "rowversion"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "MuseumId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "museums.Id"
+        },
+        {
+          "name": "VisitDate",
+          "type": "date"
+        },
+        {
+          "name": "StartsAt",
+          "type": "time"
+        },
+        {
+          "name": "EndsAt",
+          "type": "time"
+        },
+        {
+          "name": "Capacity",
+          "type": "int"
+        },
+        {
+          "name": "ReservedCapacity",
+          "type": "int"
+        },
+        {
+          "name": "Status",
+          "type": "nvarchar(20)"
+        },
+        {
+          "name": "RowVersion",
+          "type": "rowversion"
+        }
       ]
     },
     {
@@ -153,13 +345,37 @@
       "row": 1,
       "col": 2,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "MuseumId", "type": "uniqueidentifier", "key": "fk", "references": "museums.Id"},
-        {"name": "Name", "type": "nvarchar(100)"},
-        {"name": "Description", "type": "nvarchar(250)"},
-        {"name": "MinAge", "type": "smallint NULL"},
-        {"name": "MaxAge", "type": "smallint NULL"},
-        {"name": "IsActive", "type": "bit"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "MuseumId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "museums.Id"
+        },
+        {
+          "name": "Name",
+          "type": "nvarchar(100)"
+        },
+        {
+          "name": "Description",
+          "type": "nvarchar(250)"
+        },
+        {
+          "name": "MinAge",
+          "type": "smallint NULL"
+        },
+        {
+          "name": "MaxAge",
+          "type": "smallint NULL"
+        },
+        {
+          "name": "IsActive",
+          "type": "bit"
+        }
       ]
     },
     {
@@ -169,13 +385,37 @@
       "row": 2,
       "col": 2,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "TicketTypeId", "type": "uniqueidentifier", "key": "fk", "references": "ticket_types.Id"},
-        {"name": "Amount", "type": "decimal(10,2)"},
-        {"name": "Currency", "type": "char(3)"},
-        {"name": "ValidFrom", "type": "date"},
-        {"name": "ValidTo", "type": "date NULL"},
-        {"name": "IsActive", "type": "bit"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "TicketTypeId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "ticket_types.Id"
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(10,2)"
+        },
+        {
+          "name": "Currency",
+          "type": "char(3)"
+        },
+        {
+          "name": "ValidFrom",
+          "type": "date"
+        },
+        {
+          "name": "ValidTo",
+          "type": "date NULL"
+        },
+        {
+          "name": "IsActive",
+          "type": "bit"
+        }
       ]
     },
     {
@@ -185,18 +425,60 @@
       "row": 0,
       "col": 3,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "UserId", "type": "uniqueidentifier", "key": "fk", "references": "users.Id"},
-        {"name": "VisitSessionId", "type": "uniqueidentifier", "key": "fk", "references": "visit_sessions.Id"},
-        {"name": "Code", "type": "nvarchar(32)", "key": "uk"},
-        {"name": "Status", "type": "nvarchar(20)"},
-        {"name": "TotalAmount", "type": "decimal(10,2)"},
-        {"name": "Currency", "type": "char(3)"},
-        {"name": "ExpiresAt", "type": "datetime2 NULL"},
-        {"name": "CreatedAt", "type": "datetime2"},
-        {"name": "ConfirmedAt", "type": "datetime2 NULL"},
-        {"name": "CancelledAt", "type": "datetime2 NULL"},
-        {"name": "RowVersion", "type": "rowversion"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "UserId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "users.Id"
+        },
+        {
+          "name": "VisitSessionId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "visit_sessions.Id"
+        },
+        {
+          "name": "Code",
+          "type": "nvarchar(32)",
+          "key": "uk"
+        },
+        {
+          "name": "Status",
+          "type": "nvarchar(20)"
+        },
+        {
+          "name": "TotalAmount",
+          "type": "decimal(10,2)"
+        },
+        {
+          "name": "Currency",
+          "type": "char(3)"
+        },
+        {
+          "name": "ExpiresAt",
+          "type": "datetime2 NULL"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime2"
+        },
+        {
+          "name": "ConfirmedAt",
+          "type": "datetime2 NULL"
+        },
+        {
+          "name": "CancelledAt",
+          "type": "datetime2 NULL"
+        },
+        {
+          "name": "RowVersion",
+          "type": "rowversion"
+        }
       ]
     },
     {
@@ -206,12 +488,35 @@
       "row": 1,
       "col": 3,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "ReservationId", "type": "uniqueidentifier", "key": "fk", "references": "reservations.Id"},
-        {"name": "TicketTypeId", "type": "uniqueidentifier", "key": "fk", "references": "ticket_types.Id"},
-        {"name": "Quantity", "type": "smallint"},
-        {"name": "UnitPrice", "type": "decimal(10,2)"},
-        {"name": "Subtotal", "type": "decimal(10,2)"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "ReservationId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "reservations.Id"
+        },
+        {
+          "name": "TicketTypeId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "ticket_types.Id"
+        },
+        {
+          "name": "Quantity",
+          "type": "smallint"
+        },
+        {
+          "name": "UnitPrice",
+          "type": "decimal(10,2)"
+        },
+        {
+          "name": "Subtotal",
+          "type": "decimal(10,2)"
+        }
       ]
     },
     {
@@ -222,15 +527,49 @@
       "col": 3,
       "width": 310,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "ReservationId", "type": "uniqueidentifier", "key": ["fk", "uk"], "references": "reservations.Id"},
-        {"name": "Method", "type": "nvarchar(30)"},
-        {"name": "Status", "type": "nvarchar(20)"},
-        {"name": "Amount", "type": "decimal(10,2)"},
-        {"name": "Currency", "type": "char(3)"},
-        {"name": "Reference", "type": "nvarchar(100) UNIQUE"},
-        {"name": "PaidAt", "type": "datetime2 NULL"},
-        {"name": "CreatedAt", "type": "datetime2"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "ReservationId",
+          "type": "uniqueidentifier",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "reservations.Id"
+        },
+        {
+          "name": "Method",
+          "type": "nvarchar(30)"
+        },
+        {
+          "name": "Status",
+          "type": "nvarchar(20)"
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(10,2)"
+        },
+        {
+          "name": "Currency",
+          "type": "char(3)"
+        },
+        {
+          "name": "Reference",
+          "type": "nvarchar(100)",
+          "key": "uk"
+        },
+        {
+          "name": "PaidAt",
+          "type": "datetime2 NULL"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime2"
+        }
       ]
     },
     {
@@ -241,12 +580,34 @@
       "col": 4,
       "width": 285,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "ReservationItemId", "type": "uniqueidentifier", "key": "fk", "references": "reservation_items.Id"},
-        {"name": "Code", "type": "nvarchar(80)", "key": "uk"},
-        {"name": "Status", "type": "nvarchar(20)"},
-        {"name": "IssuedAt", "type": "datetime2"},
-        {"name": "UsedAt", "type": "datetime2 NULL"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "ReservationItemId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "reservation_items.Id"
+        },
+        {
+          "name": "Code",
+          "type": "nvarchar(80)",
+          "key": "uk"
+        },
+        {
+          "name": "Status",
+          "type": "nvarchar(20)"
+        },
+        {
+          "name": "IssuedAt",
+          "type": "datetime2"
+        },
+        {
+          "name": "UsedAt",
+          "type": "datetime2 NULL"
+        }
       ]
     },
     {
@@ -257,12 +618,77 @@
       "col": 4,
       "width": 275,
       "attributes": [
-        {"name": "Id", "type": "uniqueidentifier", "key": "pk"},
-        {"name": "TicketId", "type": "uniqueidentifier", "key": "fk", "references": "tickets.Id"},
-        {"name": "ScannedByUserId", "type": "uniqueidentifier", "key": "fk", "references": "users.Id"},
-        {"name": "Result", "type": "nvarchar(20)"},
-        {"name": "ScannedAt", "type": "datetime2"},
-        {"name": "Notes", "type": "nvarchar(500) NULL"}
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "TicketId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "tickets.Id"
+        },
+        {
+          "name": "ScannedByUserId",
+          "type": "uniqueidentifier",
+          "key": "fk",
+          "references": "users.Id"
+        },
+        {
+          "name": "Result",
+          "type": "nvarchar(20)"
+        },
+        {
+          "name": "ScannedAt",
+          "type": "datetime2"
+        },
+        {
+          "name": "Notes",
+          "type": "nvarchar(500) NULL"
+        }
+      ]
+    },
+    {
+      "id": "news_articles",
+      "label": "NewsArticles",
+      "tag": "Administration",
+      "row": 3,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "Id",
+          "type": "uniqueidentifier",
+          "key": "pk"
+        },
+        {
+          "name": "Title",
+          "type": "nvarchar(200)"
+        },
+        {
+          "name": "Summary",
+          "type": "nvarchar(1200)"
+        },
+        {
+          "name": "ImageUrl",
+          "type": "nvarchar(2048)"
+        },
+        {
+          "name": "PublishedAt",
+          "type": "datetime2"
+        },
+        {
+          "name": "IsPublished",
+          "type": "bit"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime2"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "datetime2"
+        }
       ]
     },
     {
@@ -272,34 +698,177 @@
       "row": 2,
       "col": 4,
       "attributes": [
-        {"name": "Id", "type": "bigint", "key": "pk"},
-        {"name": "UserId", "type": "uniqueidentifier NULL", "key": "fk", "references": "users.Id"},
-        {"name": "EntityName", "type": "nvarchar(100)"},
-        {"name": "EntityId", "type": "nvarchar(100)"},
-        {"name": "Action", "type": "nvarchar(50)"},
-        {"name": "OldValues", "type": "nvarchar(max) NULL"},
-        {"name": "NewValues", "type": "nvarchar(max) NULL"},
-        {"name": "CreatedAt", "type": "datetime2"}
+        {
+          "name": "Id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "UserId",
+          "type": "uniqueidentifier NULL",
+          "key": "fk",
+          "references": "users.Id"
+        },
+        {
+          "name": "EntityName",
+          "type": "nvarchar(100)"
+        },
+        {
+          "name": "EntityId",
+          "type": "nvarchar(100)"
+        },
+        {
+          "name": "Action",
+          "type": "nvarchar(50)"
+        },
+        {
+          "name": "OldValues",
+          "type": "nvarchar(max) NULL"
+        },
+        {
+          "name": "NewValues",
+          "type": "nvarchar(max) NULL"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime2"
+        }
       ]
     }
   ],
   "relationships": [
-    {"id": "user_roles_user", "from": "user_roles", "to": "users", "label": "usuario", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "user_roles_role", "from": "user_roles", "to": "roles", "label": "rol", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "images_museum", "from": "museum_images", "to": "museums", "label": "pertenece", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "hours_museum", "from": "opening_hours", "to": "museums", "label": "horario", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "sessions_museum", "from": "visit_sessions", "to": "museums", "label": "programada por", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "types_museum", "from": "ticket_types", "to": "museums", "label": "ofrecido por", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "prices_type", "from": "ticket_prices", "to": "ticket_types", "label": "precio de", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "reservations_user", "from": "reservations", "to": "users", "label": "realizada por", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "reservations_session", "from": "reservations", "to": "visit_sessions", "label": "reserva cupo", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "items_reservation", "from": "reservation_items", "to": "reservations", "label": "detalle de", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "items_type", "from": "reservation_items", "to": "ticket_types", "label": "tipo", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "payment_reservation", "from": "payments", "to": "reservations", "label": "pago opcional", "fromCardinality": "one", "fromOptional": true, "toCardinality": "one", "identifying": false},
-    {"id": "tickets_item", "from": "tickets", "to": "reservation_items", "label": "emitido desde", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "scans_ticket", "from": "ticket_scans", "to": "tickets", "label": "intento sobre", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "scans_user", "from": "ticket_scans", "to": "users", "label": "validado por", "fromCardinality": "many", "toCardinality": "one"},
-    {"id": "audit_user", "from": "audit_logs", "to": "users", "label": "actor opcional", "fromCardinality": "many", "toCardinality": "one", "toOptional": true, "identifying": false}
+    {
+      "id": "user_roles_user",
+      "from": "user_roles",
+      "to": "users",
+      "label": "usuario",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "user_roles_role",
+      "from": "user_roles",
+      "to": "roles",
+      "label": "rol",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "images_museum",
+      "from": "museum_images",
+      "to": "museums",
+      "label": "pertenece",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "hours_museum",
+      "from": "opening_hours",
+      "to": "museums",
+      "label": "horario",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "sessions_museum",
+      "from": "visit_sessions",
+      "to": "museums",
+      "label": "programada por",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "types_museum",
+      "from": "ticket_types",
+      "to": "museums",
+      "label": "ofrecido por",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "prices_type",
+      "from": "ticket_prices",
+      "to": "ticket_types",
+      "label": "precio de",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "reservations_user",
+      "from": "reservations",
+      "to": "users",
+      "label": "realizada por",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "reservations_session",
+      "from": "reservations",
+      "to": "visit_sessions",
+      "label": "reserva cupo",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "items_reservation",
+      "from": "reservation_items",
+      "to": "reservations",
+      "label": "detalle de",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "items_type",
+      "from": "reservation_items",
+      "to": "ticket_types",
+      "label": "tipo",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "payment_reservation",
+      "from": "payments",
+      "to": "reservations",
+      "label": "pago opcional",
+      "fromCardinality": "one",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "id": "tickets_item",
+      "from": "tickets",
+      "to": "reservation_items",
+      "label": "emitido desde",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "scans_ticket",
+      "from": "ticket_scans",
+      "to": "tickets",
+      "label": "intento sobre",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "scans_user",
+      "from": "ticket_scans",
+      "to": "users",
+      "label": "validado por",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "audit_user",
+      "from": "audit_logs",
+      "to": "users",
+      "label": "actor opcional",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    }
   ],
   "cards": [
     {
@@ -324,9 +893,18 @@
       "dot": "emerald",
       "title": "Reserva y emisión",
       "items": [
-        "Una reserva contiene uno o más detalles y puede tener un pago simulado.",
+        "Una reserva contiene uno o más detalles y puede tener un pago Stripe o Yape.",
         "Cada unidad de ReservationItems puede emitir un Ticket individual.",
         "TicketScans conserva todos los intentos de validación."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Administración editorial",
+      "items": [
+        "AuditLogs conserva el actor y los cambios relevantes de administración.",
+        "NewsArticles publica contenido editorial sin depender de una relación física.",
+        "AvatarUrl almacena únicamente la URL opcional validada desde la identidad Google."
       ]
     }
   ]

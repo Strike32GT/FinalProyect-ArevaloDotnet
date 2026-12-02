@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Cómo funciona y se comunica Riku",
+    "subtitle": "SPA React, monolito modular ASP.NET Core, SQL Server e integraciones externas",
+    "locale": "es",
+    "output": "docs/diagrams/architecture/riku-system-flow.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "main-journey",
+        "label": "Recorrido principal",
+        "focus": [
+          "visitor",
+          "spa",
+          "api",
+          "modules",
+          "efcore",
+          "sqlserver"
+        ],
+        "note": "El visitante usa una SPA; una sola API coordina módulos internos y persiste en una única base SQL Server."
+      },
+      {
+        "id": "authentication",
+        "label": "Autenticación",
+        "focus": [
+          "visitor",
+          "google",
+          "spa",
+          "api",
+          "modules"
+        ],
+        "note": "Google entrega un ID token a la SPA; el backend lo valida antes de emitir el JWT propio de Riku."
+      },
+      {
+        "id": "payment",
+        "label": "Pago y emisión",
+        "focus": [
+          "spa",
+          "api",
+          "modules",
+          "stripe",
+          "efcore",
+          "sqlserver"
+        ],
+        "note": "Stripe confirma por webhook firmado; Reservations actualiza la reserva y Ticketing emite las entradas."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "visitor",
+      "type": "external",
+      "label": "Visitante",
+      "sublabel": "Explora, reserva y consulta entradas",
+      "icon": "person",
+      "pos": [
+        40,
+        220
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "administrator",
+      "type": "external",
+      "label": "Administrador",
+      "sublabel": "Gestiona y analiza la operación",
+      "icon": "briefcase",
+      "pos": [
+        40,
+        390
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "Riku SPA",
+      "sublabel": "React + TypeScript + Vite",
+      "tag": "http://localhost:5173",
+      "pos": [
+        250,
+        300
+      ],
+      "size": [
+        170,
+        78
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Riku API",
+      "sublabel": "Controllers, JWT y autorización",
+      "tag": "ASP.NET Core .NET 10",
+      "pos": [
+        500,
+        300
+      ],
+      "size": [
+        172,
+        78
+      ]
+    },
+    {
+      "id": "modules",
+      "type": "backend",
+      "label": "Módulos de negocio",
+      "sublabel": "6 módulos funcionales coordinados",
+      "tag": "mismo proceso",
+      "pos": [
+        750,
+        290
+      ],
+      "size": [
+        230,
+        98
+      ]
+    },
+    {
+      "id": "efcore",
+      "type": "backend",
+      "label": "EF Core",
+      "sublabel": "RikuDbContext + transacciones",
+      "pos": [
+        1040,
+        300
+      ],
+      "size": [
+        160,
+        78
+      ]
+    },
+    {
+      "id": "sqlserver",
+      "type": "database",
+      "label": "SQL Server",
+      "sublabel": "Una base de datos compartida",
+      "tag": "Docker: Riku",
+      "pos": [
+        1250,
+        300
+      ],
+      "size": [
+        160,
+        78
+      ]
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google OAuth",
+      "sublabel": "Identity Services · ID token",
+      "pos": [
+        250,
+        80
+      ],
+      "size": [
+        170,
+        72
+      ]
+    },
+    {
+      "id": "stripe",
+      "type": "external",
+      "label": "Stripe Checkout",
+      "sublabel": "Pago de prueba + webhook firmado",
+      "pos": [
+        750,
+        540
+      ],
+      "size": [
+        205,
+        76
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Backend: un monolito modular ASP.NET Core",
+      "wraps": [
+        "api",
+        "modules",
+        "efcore"
+      ],
+      "pad": 24
+    }
+  ],
+  "connections": [
+    {
+      "id": "visitor-spa",
+      "from": "visitor",
+      "to": "spa",
+      "label": "navega",
+      "variant": "emphasis"
+    },
+    {
+      "id": "admin-spa",
+      "from": "administrator",
+      "to": "spa",
+      "label": "administra",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-api",
+      "from": "spa",
+      "to": "api",
+      "label": "HTTPS · JSON · JWT",
+      "variant": "security"
+    },
+    {
+      "id": "api-modules",
+      "from": "api",
+      "to": "modules",
+      "label": "delega casos de uso"
+    },
+    {
+      "id": "modules-efcore",
+      "from": "modules",
+      "to": "efcore",
+      "label": "DbSet + SaveChanges"
+    },
+    {
+      "id": "efcore-sql",
+      "from": "efcore",
+      "to": "sqlserver",
+      "label": "T-SQL + ACID",
+      "variant": "emphasis"
+    },
+    {
+      "id": "google-spa",
+      "from": "google",
+      "to": "spa",
+      "label": "ID token",
+      "variant": "security"
+    },
+    {
+      "id": "api-google",
+      "from": "api",
+      "to": "google",
+      "label": "valida identidad",
+      "variant": "security"
+    },
+    {
+      "id": "modules-stripe",
+      "from": "modules",
+      "to": "stripe",
+      "label": "crea Checkout Session",
+      "variant": "dashed"
+    },
+    {
+      "id": "stripe-api",
+      "from": "stripe",
+      "to": "api",
+      "label": "webhook firmado",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Comunicación principal",
+      "items": [
+        "React nunca accede directamente a SQL Server: todas las operaciones pasan por la API.",
+        "Los módulos son Identity, Catalog, Scheduling, Reservations, Ticketing y Administration.",
+        "Los módulos colaboran dentro del mismo proceso; no existen llamadas HTTP entre ellos.",
+        "EF Core coordina persistencia y transacciones sobre una sola base de datos."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Autenticación",
+      "items": [
+        "La SPA recibe un ID token de Google y lo entrega a Riku API.",
+        "El backend valida firma, audiencia, vencimiento y correo antes de emitir su JWT.",
+        "Los permisos se aplican con los roles Visitor y Administrator."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Reserva y pago",
+      "items": [
+        "Reservations controla cupos con concurrencia optimista y conserva el precio aplicado.",
+        "Las reservas gratuitas se confirman sin pasarela; las privadas usan Yape simulado o Stripe.",
+        "Solo el webhook firmado de Stripe confirma el pago y dispara la emisión de entradas."
+      ]
+    }
+  ]
+}

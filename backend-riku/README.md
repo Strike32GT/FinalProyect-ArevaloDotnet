@@ -13,7 +13,7 @@ backend-riku/
 │   ├── Riku.Domain/               # entidades y reglas; sin ASP.NET Core ni EF Core
 │   │   └── Identity · Catalog · Scheduling · Reservations · Ticketing · Administration · Common (Result)
 │   ├── Riku.Application/          # casos de uso, DTO y contratos entre módulos
-│   ├── Riku.Infrastructure/       # DbContext, configuraciones, migraciones, JWT, pago simulado, procesos
+│   ├── Riku.Infrastructure/       # DbContext, configuraciones, migraciones, JWT, Stripe/Yape, procesos
 │   └── Riku.Api/                  # controllers, autenticación, ProblemDetails, OpenAPI, health checks
 └── tests/
     ├── Riku.UnitTests/            # reglas de dominio
@@ -26,39 +26,19 @@ Cada capa contiene carpetas por módulo. Los módulos colaboran dentro del proce
 - `Ticketing` reacciona a `IReservationEventHandler` (reserva confirmada o cancelada) emitiendo o anulando boletos en la misma transacción.
 - `Administration` registra cambios de administradores en `AuditLogs` con un interceptor de EF Core.
 
-## Ejecutar en desarrollo
-
-Requisitos: SDK .NET 10 y Docker.
+## Ejecución de desarrollo (SQL Server en Docker, API en terminal)
 
 ```powershell
-Copy-Item .env.example .env          # desde la raíz del repositorio; define MSSQL_SA_PASSWORD y JWT_SIGNING_KEY
+if (-not (Test-Path .env)) { Copy-Item .env.example .env } # define MSSQL_SA_PASSWORD una vez
 docker compose up -d sqlserver
-dotnet user-secrets set "ConnectionStrings:Riku" "Server=127.0.0.1,1433;Database=Riku;User Id=sa;Password=<MSSQL_SA_PASSWORD>;TrustServerCertificate=true" --project backend-riku/src/Riku.Api
 dotnet run --project backend-riku/src/Riku.Api/Riku.Api.csproj
 ```
 
-El perfil `http` aplica migraciones, carga los 8 museos de demostración con tarifas y sesiones, habilita CORS para `http://localhost:5173` y genera una clave JWT temporal. La documentación interactiva queda en `http://localhost:5181/scalar/v1` y el contrato en `/openapi/v1.json`.
-
-Para crear un administrador local:
-
-```powershell
-dotnet user-secrets set "Database:AdminEmail" "admin@riku.local" --project backend-riku/src/Riku.Api
-dotnet user-secrets set "Database:AdminPassword" "<contraseña de 12+ caracteres>" --project backend-riku/src/Riku.Api
-```
-
-## Producción con Docker Compose
-
-```powershell
-Copy-Item .env.example .env   # completar todos los secretos
-docker compose up -d --build
-docker compose ps             # ambos servicios deben estar "healthy"
-```
-
-- La API escucha en el puerto `8080` del contenedor (`API_PORT` en el host). Publícala detrás de un proxy inverso con TLS; `Http:UseForwardedHeaders` ya está activo en Compose.
-- Las migraciones se aplican al iniciar (`APPLY_MIGRATIONS=true`). Puedes desactivarlo y usar `dotnet ef migrations bundle` si prefieres migrar en un paso separado del despliegue.
-- El administrador inicial se crea una sola vez a partir de `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Después puedes quitar la contraseña del `.env`.
-- `SEED_DEMO_DATA=false` y `OPENAPI_ENABLED=false` son los valores recomendados en producción.
-- SQL Server usa la edición `Express` por defecto (gratuita, límite de 10 GB). Para una base administrada, cambia `ConnectionStrings__Riku` y usa un login dedicado en lugar de `sa`.
+- El contenedor de SQL Server se llama `Riku`; conserva sus datos en un volumen Docker.
+- La API escucha en `http://localhost:5181` por el perfil `http` y aplica migraciones y datos de demostración en desarrollo.
+- Configura la conexión, correo y contraseña del administrador mediante `dotnet user-secrets`; no copies secretos en `appsettings.json`.
+- El [Dockerfile](Dockerfile) sigue preparado para construir la API en el futuro, pero el Compose de desarrollo no construye ni ejecuta esa imagen.
+- SQL Server usa la edición `Express` por defecto (límite de 10 GB). Para otro despliegue, configura el host y credenciales de base de datos mediante opciones seguras.
 
 ## Configuración
 
@@ -67,11 +47,15 @@ docker compose ps             # ambos servicios deben estar "healthy"
 | `ConnectionStrings:Riku` | Cadena de SQL Server. | Obligatoria |
 | `Jwt:SigningKey` | Clave HMAC de 32 bytes o más. | Obligatoria fuera de Development |
 | `Jwt:AccessTokenMinutes` | Vigencia del token. | `60` |
+| `Google:ClientId` | Client ID público del cliente web OAuth de Google. | Vacío; se configura con Secret Manager. |
 | `Database:ApplyMigrationsOnStartup` | Migra al iniciar. | `false` |
-| `Database:SeedDemoData` | Carga museos de demostración si la base está vacía. | `false` |
+| `Database:SeedDemoData` | Sincroniza el catálogo de museos de demostración al iniciar. | `false` |
 | `Database:AdminEmail` / `AdminPassword` | Administrador inicial. | Vacíos |
 | `Riku:TimeZone` | Zona IANA para "hoy" y el inicio de sesiones. | `America/Lima` |
-| `Reservations:PendingMinutes` | Minutos antes de vencer una reserva pendiente. | `15` |
+| `Reservations:PendingMinutes` | Minutos antes de vencer una reserva pendiente. | `30` |
+| `Stripe:Enabled` | Habilita Stripe Checkout. | `false` |
+| `Stripe:SecretKey` / `WebhookSecret` | Clave secreta y firma de webhook de Stripe. | Vacíos; solo Secret Manager. |
+| `Stripe:FrontendBaseUrl` | URL del frontend para retorno de Checkout. | `http://localhost:5173` |
 | `Reservations:ExpirationIntervalSeconds` | Frecuencia del proceso de vencimiento. | `60` |
 | `Ticketing:RequireVisitDate` | Acepta boletos solo el día de la visita. | `true` |
 | `Cors:AllowedOrigins` | Orígenes del frontend. | `[]` |
@@ -89,6 +73,8 @@ Todas las respuestas usan JSON con enums como texto. Los errores siguen `Problem
 |---|---|---|
 | POST | `/api/auth/register` | Registro de visitante; devuelve token. |
 | POST | `/api/auth/login` | Inicio de sesión. |
+| GET | `/api/auth/google/config` | Client ID público para inicializar Google Identity Services. |
+| POST | `/api/auth/google` | Verifica un ID token de Google y devuelve el JWT local. |
 | GET | `/api/museums?search&type&district&city` | Catálogo paginado. |
 | GET | `/api/museums/districts` | Distritos para filtros. |
 | GET | `/api/museums/{idOrSlug}` | Detalle con imágenes y horario. |
@@ -103,10 +89,12 @@ Todas las respuestas usan JSON con enums como texto. Los errores siguen `Problem
 |---|---|---|
 | GET/PUT | `/api/me` | Perfil: nombres, apellidos y correo. |
 | PUT | `/api/me/password` | Cambio de contraseña. |
-| POST | `/api/reservations` | `{ visitSessionId, items: [{ ticketTypeId, quantity }] }`. |
+| POST | `/api/reservations` | `{ visitSessionId, items: [{ ticketTypeId, quantity }] }`. Las reservas de museos `National` se confirman sin pago, pero siguen requiriendo cupo. |
 | GET | `/api/reservations/mine?status` | Mis reservas. |
 | GET | `/api/reservations/{id}` | Detalle propio. |
-| POST | `/api/reservations/{id}/payments` | `{ method: "Card" \| "Yape" \| "Plin", simulateRejection? }`. |
+| GET | `/api/reservations/payment-methods` | Disponibilidad de Stripe y Yape simulado. |
+| POST | `/api/reservations/{id}/payments` | `{ method: "Yape", simulateRejection? }`. |
+| POST | `/api/reservations/{id}/stripe-checkout` | Crea el Checkout alojado de Stripe para una reserva pendiente. |
 | POST | `/api/reservations/{id}/cancel` | Cancela antes de la visita y devuelve cupos. |
 | GET | `/api/tickets/mine?status&reservationId` | Mis entradas. |
 | GET | `/api/tickets/{code}` | Detalle de una entrada propia. |
@@ -115,9 +103,14 @@ Todas las respuestas usan JSON con enums como texto. Los errores siguen `Problem
 
 | Método | Ruta | Uso |
 |---|---|---|
-| GET | `/api/admin/dashboard` | Indicadores del panel. |
+| GET | `/api/admin/dashboard?days=30` | Resumen por módulo, tendencias y distribución de reservas, comparado con el periodo anterior. |
+| GET | `/api/admin/analytics/museums?days=30` | Actividad, ventas, ingresos, ranking, tipo y ocupación de museos. |
+| GET | `/api/admin/analytics/sessions?days=30` | Capacidad, cupos, ocupación, tendencia y estados de horarios. |
+| GET | `/api/admin/analytics/prices?days=30` | Tipos, precios vigentes, cambios y rangos de tarifas. |
+| GET | `/api/admin/analytics/reservations?days=30` | Conversión, ingresos, evolución, estados y tipos de entrada. |
+| GET | `/api/admin/analytics/users?days=30` | Visitantes, registros, actividad, roles y estados. |
 | GET | `/api/admin/audit-logs` | Auditoría filtrable. |
-| GET/POST/PUT/DELETE | `/api/admin/users[/{id}]` | Usuarios y roles; DELETE desactiva. |
+| GET/POST/PUT/DELETE | `/api/admin/users[/{id}]` | Usuarios y roles; DELETE elimina físicamente una cuenta sin historial operativo. |
 | GET/POST/PUT/DELETE | `/api/admin/museums[/{id}]` | Museos; DELETE desactiva. |
 | POST/DELETE | `/api/admin/museums/{id}/images[/{imageId}]` | Galería. |
 | PUT | `/api/admin/museums/{id}/opening-hours` | Horario semanal. |
@@ -132,6 +125,8 @@ Todas las respuestas usan JSON con enums como texto. Los errores siguen `Problem
 | POST | `/api/admin/tickets/validate` | `{ code, notes? }`; siempre registra el intento. |
 | GET | `/api/admin/tickets/{code}/scans` | Historial de validaciones. |
 
+Los endpoints de analítica aceptan únicamente `days=7`, `30` o `90`; cualquier otro valor devuelve `400 ProblemDetails`. Los límites diarios se calculan en `America/Lima`, cada indicador comparable incluye valor actual, anterior y variación porcentual, y las consultas usan proyecciones y agrupaciones `AsNoTracking` sobre SQL Server.
+
 ## Correspondencia con el frontend
 
 El frontend usa valores en español; la API mantiene el contrato en inglés:
@@ -144,7 +139,30 @@ El frontend usa valores en español; la API mantiene el contrato en inglés:
 | `Visitante` / `Administrador` | `Visitor` / `Administrator` |
 | `Adulto`, `Niño`, `Adulto mayor` | Tipos de entrada por museo (`ticketTypeId`) |
 
-Un carrito con varias sesiones genera una reserva por sesión.
+Un carrito representa una única sesión de visita y permite combinar sus tipos de entrada.
+
+## Stripe Checkout en pruebas
+
+Stripe está desactivado hasta configurar secretos locales. Nunca copies claves en archivos versionados:
+
+```powershell
+dotnet user-secrets set "Stripe:Enabled" "true" --project backend-riku/src/Riku.Api
+dotnet user-secrets set "Stripe:SecretKey" "sk_test_<tu_clave>" --project backend-riku/src/Riku.Api
+dotnet user-secrets set "Stripe:WebhookSecret" "whsec_<tu_firma>" --project backend-riku/src/Riku.Api
+stripe listen --forward-to http://localhost:5181/api/payments/stripe/webhook
+```
+
+El webhook firmado confirma la reserva. La URL de retorno solo consulta el estado, por lo que cerrar o alterar el navegador no puede emitir entradas.
+
+## Acceso con Google
+
+Google Identity Services se inicializa en la SPA con el Client ID que la API expone desde su configuración local. La API valida firma, audiencia, emisor y vencimiento del ID token antes de crear o iniciar una cuenta visitante. El Client ID no es un secreto, pero se conserva en Secret Manager para no duplicar configuración entre frontend y backend:
+
+```powershell
+dotnet user-secrets set "Google:ClientId" "<tu_client_id>.apps.googleusercontent.com" --project backend-riku/src/Riku.Api
+```
+
+No se guarda un secreto de cliente en React ni se acepta un correo o un ID de usuario enviados por el navegador como prueba de identidad.
 
 ## Seguridad
 

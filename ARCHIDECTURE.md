@@ -39,6 +39,8 @@ Características que definen esta arquitectura:
 - Módulos internos con responsabilidades y dependencias explícitas.
 - Comunicación entre módulos dentro del proceso, sin llamadas HTTP internas.
 
+**Ver más detalles:** consulta el [diagrama interactivo de funcionamiento y comunicación de Riku](docs/diagrams/architecture/riku-system-flow.html). Permite recorrer el flujo principal, la autenticación con Google y la confirmación de pagos con Stripe mediante vistas guiadas.
+
 ## Módulos del backend
 
 ```mermaid
@@ -85,11 +87,13 @@ flowchart TB
 | `Identity` | Registro, acceso, roles y autorización. | `Users`, `Roles`, `UserRoles` |
 | `Catalog` | Información pública, imágenes y horarios de museos. | `Museums`, `MuseumImages`, `OpeningHours` |
 | `Scheduling` | Sesiones, capacidad, tipos y precios. | `VisitSessions`, `TicketTypes`, `TicketPrices` |
-| `Reservations` | Reserva, detalles y pago simulado. | `Reservations`, `ReservationItems`, `Payments` |
+| `Reservations` | Reserva, detalles, Stripe Checkout de prueba y Yape simulado. | `Reservations`, `ReservationItems`, `Payments` |
 | `Ticketing` | Emisión y validación de entradas. | `Tickets`, `TicketScans` |
-| `Administration` | Operaciones administrativas y auditoría. | `AuditLogs` y consultas de los demás módulos |
+| `Administration` | Operaciones administrativas, analítica, auditoría y contenido editorial. | `AuditLogs`, `NewsArticles` y consultas de los demás módulos |
 
 Los módulos pueden consultar la misma base de datos mediante EF Core, pero cada entidad y regla tiene un módulo propietario. Un módulo no modificará directamente las entidades internas de otro; solicitará la operación mediante su servicio o contrato de aplicación.
+
+Stripe es una integración externa del módulo `Reservations`, no un microservicio de Riku: el backend crea Checkout Sessions mediante un adaptador de Infrastructure y solo confirma pagos al recibir un webhook firmado. Yape permanece como estrategia simulada dentro del proceso.
 
 ## Organización interna de un módulo
 
@@ -128,11 +132,11 @@ ProyectFinalDotnet/
 ├── backend-riku/               # Solución .NET del monolito modular
 │   ├── src/Riku.Domain/        # Entidades y reglas por módulo
 │   ├── src/Riku.Application/   # Casos de uso, DTO y contratos entre módulos
-│   ├── src/Riku.Infrastructure/# EF Core, migraciones, JWT, pago simulado, procesos internos
+│   ├── src/Riku.Infrastructure/# EF Core, migraciones, JWT, Stripe/Yape, procesos internos
 │   ├── src/Riku.Api/           # Host ASP.NET Core y controllers
 │   └── tests/                  # Pruebas unitarias e integración
 ├── docs/                       # Diagramas complementarios
-├── docker-compose.yml          # SQL Server + API
+├── docker-compose.yml          # SQL Server en el contenedor Riku; API con dotnet run
 ├── AGENTS.md
 ├── ARCHIDECTURE.md
 ├── DATABASE.md

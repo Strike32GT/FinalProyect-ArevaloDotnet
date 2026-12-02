@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Entity Framework Core">
+  <rect width="64" height="64" rx="14" fill="#512bd4"/>
+  <path d="M15 17h34v8H24v8h21v8H24v14h-9z" fill="#fff"/>
+  <circle cx="48" cy="49" r="7" fill="#c7b8ff"/>
+</svg>

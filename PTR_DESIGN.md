@@ -83,7 +83,7 @@ Los contratos HTTP no expondrán directamente entidades de EF Core. Los DTO perm
 
 El módulo Reservations depende de `IPaymentStrategy`. La implementación actual es `SimulatedPaymentStrategy`, que aprueba la operación salvo que el cliente envíe `simulateRejection: true`, sin conectarse a una pasarela real ni recibir datos de tarjetas.
 
-Si el curso requiere otra simulación, podrá agregarse una estrategia sin cambiar las reglas de reserva.
+Yape conserva esta estrategia de simulación. Stripe Checkout se implementa como un adaptador de infraestructura asíncrono: el caso de uso crea la sesión alojada, pero solo el webhook firmado confirma la reserva. Así no se almacenan datos de tarjeta ni se delega la autorización al navegador.
 
 ### Result
 
@@ -125,7 +125,7 @@ Cada feature contendrá sus componentes, tipos, validaciones y llamadas específ
 | Identity | Registro, login y perfil | Crear usuario, autenticar y asignar rol | `Users`, `Roles`, `UserRoles` |
 | Catalog | Consulta y administración de museos | Publicar, editar y listar museos | `Museums`, imágenes y horarios |
 | Scheduling | Disponibilidad y tarifas | Programar sesión y resolver precio vigente | Sesiones, tipos y precios |
-| Reservations | Reserva y pago simulado | Crear, confirmar, cancelar y expirar | Reservas, detalles y pagos |
+| Reservations | Reserva, Stripe de prueba y Yape simulado | Crear, confirmar, cancelar y expirar | Reservas, detalles y pagos |
 | Ticketing | Consulta y validación | Emitir y validar boleto | Entradas y escaneos |
 | Administration | Panel administrativo | Consultas operativas y auditoría | `AuditLogs` y proyecciones |
 

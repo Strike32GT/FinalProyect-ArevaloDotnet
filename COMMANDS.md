@@ -80,43 +80,62 @@ dotnet ef migrations bundle --project backend-riku/src/Riku.Infrastructure/Riku.
 
 No crear ni aplicar migraciones si `DATABASE.md` no refleja previamente el cambio del modelo.
 
-## Docker Compose
+## Docker Compose: solo base de datos
 
-`docker-compose.yml` define `sqlserver` y `api`. Antes de usarlo:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Completa en `.env` al menos `MSSQL_SA_PASSWORD`, `JWT_SIGNING_KEY`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Para generar una clave JWT:
+`docker-compose.yml` crea únicamente SQL Server en un contenedor llamado `Riku`. El backend se ejecuta en la terminal con .NET; su Dockerfile se conserva para una etapa posterior.
 
 ```powershell
-[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
+
+Completa en `.env` `MSSQL_SA_PASSWORD`. Para el backend local configura la conexión y la cuenta administradora con Secret Manager:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:Riku" "Server=127.0.0.1,1433;Database=Riku;User Id=sa;Password=<MSSQL_SA_PASSWORD>;TrustServerCertificate=true" --project backend-riku/src/Riku.Api
+dotnet user-secrets set "Database:AdminEmail" "admin@riku.local" --project backend-riku/src/Riku.Api
+dotnet user-secrets set "Database:AdminPassword" "<contraseña de 12+ caracteres>" --project backend-riku/src/Riku.Api
+dotnet user-secrets set "Google:ClientId" "<tu_client_id>.apps.googleusercontent.com" --project backend-riku/src/Riku.Api
+```
+
+`Google:ClientId` corresponde al cliente OAuth de tipo Web. No se guarda un secreto OAuth en el frontend: Google Identity Services entrega un ID token y la API lo verifica contra ese Client ID.
 
 ### Solo SQL Server (desarrollo con `dotnet run`)
 
 ```powershell
 docker compose up -d sqlserver
+docker compose ps
 docker compose logs sqlserver
 docker compose stop sqlserver
 ```
 
-### Stack completo (producción o prueba integral)
+### Ejecutar API desde terminal
 
 ```powershell
-docker compose up -d --build
-docker compose ps
-docker compose logs -f api
+dotnet run --project backend-riku/src/Riku.Api/Riku.Api.csproj
 ```
 
-Para detener todos los servicios sin eliminar volúmenes:
+La API local escucha en `http://localhost:5181`; el frontend Vite reenvía `/api` y `/health` a esa dirección. Se puede cambiar con `RIKU_API_URL` para Vite. Para un frontend publicado en otro origen, configura `VITE_API_BASE_URL` y autoriza ese origen en `Cors:AllowedOrigins`.
+
+### Stripe Checkout de prueba
+
+Stripe se habilita solo cuando `Stripe:SecretKey` y `Stripe:WebhookSecret` están configurados en Secret Manager. No guardar claves en `.env.example` ni `appsettings.json`.
 
 ```powershell
-docker compose stop
+dotnet user-secrets set "Stripe:Enabled" "true" --project backend-riku/src/Riku.Api
+dotnet user-secrets set "Stripe:SecretKey" "sk_test_<tu_clave>" --project backend-riku/src/Riku.Api
+dotnet user-secrets set "Stripe:WebhookSecret" "whsec_<tu_firma>" --project backend-riku/src/Riku.Api
+stripe listen --events checkout.session.completed --forward-to http://localhost:5181/api/payments/stripe/webhook
 ```
 
-Para eliminar contenedores y la base de datos local (irreversible):
+`stripe listen` requiere instalar e iniciar sesión previamente con Stripe CLI; solo se usa cuando se pruebe Stripe y debe mantenerse activo durante la prueba local. Una clave restringida necesita `Stripe CLI > Debugging Tools: Write` para crear la sesión de escucha. Yape no requiere claves porque es una simulación local.
+
+Para detener el contenedor sin eliminar el volumen persistente:
+
+```powershell
+docker compose stop sqlserver
+```
+
+Para eliminar el contenedor y borrar también la base de datos local (irreversible):
 
 ```powershell
 docker compose down -v

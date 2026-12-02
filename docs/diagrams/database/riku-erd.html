@@ -5196,7 +5196,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="pulse-dot"></div>
         <h1>Modelo relacional de Riku</h1>
       </div>
-      <p class="subtitle">SQL Server · Identidad, catálogo, disponibilidad, reservas y entradas</p>
+      <p class="subtitle">SQL Server · 16 tablas para identidad, catálogo, reservas, entradas y contenido</p>
     </div>
 
 
@@ -5204,9 +5204,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / LÁMINA 04">
-      <svg viewBox="0 0 1910 862" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard" data-erd-ui="cards" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">
+      <svg viewBox="0 0 1910 1100" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard" data-erd-ui="cards" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">
         <title id="archify-diagram-title">Modelo relacional de Riku</title>
-        <desc id="archify-diagram-description">SQL Server · Identidad, catálogo, disponibilidad, reservas y entradas</desc>
+        <desc id="archify-diagram-description">SQL Server · 16 tablas para identidad, catálogo, reservas, entradas y contenido</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -5326,7 +5326,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-domain-label="" x="1604" y="25.6" class="t-muted er-band-label" font-size="9" font-weight="700">Ticketing</text>
         </g>
         <g data-domain-band="Administration" class="er-hue-security">
-          <rect x="1601.5" y="561" width="284" height="230" rx="12" class="c-lane er-band" stroke-width="1"/>
+          <rect x="1601.5" y="561" width="284" height="489" rx="12" class="c-lane er-band" stroke-width="1"/>
           <rect x="1609.5" y="554" width="101" height="15" rx="7.5" class="c-mask"/>
           <rect x="1609.5" y="554" width="101" height="15" rx="7.5" class="er-band-pill"/>
           <text data-domain-label="" x="1616.5" y="564.6" class="t-muted er-band-label" font-size="9" font-weight="700">Administration</text>
@@ -5340,28 +5340,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <path data-er-trunk="" data-composition-points="630,196;630,453.5" d="M 630 196 L 630 453.5" class="a-default" stroke-width="1.5"/>
 
         <!-- Relationship paths (before entities for correct z-order) -->
-        <path data-edge-from="user_roles" data-edge-to="users" data-edge-label="usuario" data-edge-key="0" data-edge-id="user_roles_user" data-er-ends="many one" data-composition-points="292,628.5;316,628.5;316,142;292,142" d="M 292 628.5 L 308 628.5 Q 316 628.5 316 620.5 L 316 150 Q 316 142 308 142 L 292 142" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="user_roles" data-edge-to="users" data-edge-label="usuario" data-edge-key="0" data-edge-id="user_roles_user" data-er-ends="many one" data-composition-points="292,628.5;316,628.5;316,152.5;292,152.5" d="M 292 628.5 L 308 628.5 Q 316 628.5 316 620.5 L 316 160.5 Q 316 152.5 308 152.5 L 292 152.5" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="user_roles" data-edge-to="roles" data-edge-label="rol" data-edge-key="1" data-edge-id="user_roles_role" data-er-ends="many one" data-composition-points="150,579;150,461" d="M 150 579 L 150 461" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="museum_images" data-edge-to="museums" data-edge-label="pertenece" data-edge-key="2" data-edge-id="images_museum" data-er-ends="many one" data-composition-points="496,362;496,328" d="M 496 362 L 496 328" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="opening_hours" data-edge-to="museums" data-edge-label="horario" data-edge-key="3" data-edge-id="hours_museum" data-er-ends="many one" data-composition-points="614,660;638,660;638,184;614,184" d="M 614 660 L 630 660 Q 638 660 638 652 L 638 192 Q 638 184 630 184 L 614 184" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="visit_sessions" data-edge-to="museums" data-edge-label="programada por" data-edge-key="4" data-edge-id="sessions_museum" data-er-ends="many one" data-composition-points="759,152.5;630,152.5;630,172;614,172" d="M 759 152.5 L 630 152.5 M 630 172 L 614 172" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="ticket_types" data-edge-to="museums" data-edge-label="ofrecido por" data-edge-key="5" data-edge-id="types_museum" data-er-ends="many one" data-composition-points="759,453.5;630,453.5;630,196;614,196" d="M 759 453.5 L 630 453.5 M 630 196 L 614 196" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="ticket_prices" data-edge-to="ticket_types" data-edge-label="precio de" data-edge-key="6" data-edge-id="prices_type" data-er-ends="many one" data-composition-points="889,579;889,545" d="M 889 579 L 889 545" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="reservations" data-edge-to="users" data-edge-label="realizada por" data-edge-key="7" data-edge-id="reservations_user" data-er-ends="many one" data-composition-points="1177,161.5;1131,161.5;1131,27;316,27;316,118;292,118" d="M 1177 161.5 L 1139 161.5 Q 1131 161.5 1131 153.5 L 1131 35 Q 1131 27 1123 27 L 324 27 Q 316 27 316 35 L 316 110 Q 316 118 308 118 L 292 118" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="reservations" data-edge-to="visit_sessions" data-edge-label="reserva cupo" data-edge-key="8" data-edge-id="reservations_session" data-er-ends="many one" data-composition-points="1177,185.5;1098,185.5;1098,152.5;1019,152.5" d="M 1177 185.5 L 1106 185.5 Q 1098 185.5 1098 177.5 L 1098 160.5 Q 1098 152.5 1090 152.5 L 1019 152.5" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="reservation_items" data-edge-to="reservations" data-edge-label="detalle de" data-edge-key="9" data-edge-id="items_reservation" data-er-ends="many one" data-composition-points="1295,362;1295,307" d="M 1295 362 L 1295 307" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="reservations" data-edge-to="users" data-edge-label="realizada por" data-edge-key="7" data-edge-id="reservations_user" data-er-ends="many one" data-composition-points="1177,196;1139,196;1139,27;316,27;316,128.5;292,128.5" d="M 1177 196 L 1147 196 Q 1139 196 1139 188 L 1139 35 Q 1139 27 1131 27 L 324 27 Q 316 27 316 35 L 316 120.5 Q 316 128.5 308 128.5 L 292 128.5" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="reservations" data-edge-to="visit_sessions" data-edge-label="reserva cupo" data-edge-key="8" data-edge-id="reservations_session" data-er-ends="many one" data-composition-points="1177,172;1098,172;1098,152.5;1019,152.5" d="M 1177 172 L 1106 172 Q 1098 172 1098 164 L 1098 160.5 Q 1098 152.5 1090 152.5 L 1019 152.5" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="reservation_items" data-edge-to="reservations" data-edge-label="detalle de" data-edge-key="9" data-edge-id="items_reservation" data-er-ends="many one" data-composition-points="1295,362;1295,328" d="M 1295 362 L 1295 328" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="reservation_items" data-edge-to="ticket_types" data-edge-label="tipo" data-edge-key="10" data-edge-id="items_type" data-er-ends="many one" data-composition-points="1177,443;1019,443" d="M 1177 443 L 1019 443" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="payments" data-edge-to="reservations" data-edge-label="pago opcional" data-edge-key="11" data-edge-id="payment_reservation" data-er-ends="one optional" data-composition-points="1462,691.5;1486,691.5;1486,173.5;1437,173.5" d="M 1462 691.5 L 1478 691.5 Q 1486 691.5 1486 683.5 L 1486 181.5 Q 1486 173.5 1478 173.5 L 1437 173.5" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="tickets" data-edge-to="reservation_items" data-edge-label="emitido desde" data-edge-key="12" data-edge-id="tickets_item" data-er-ends="many one" data-composition-points="1601,121;1519,121;1519,443;1437,443" d="M 1601 121 L 1527 121 Q 1519 121 1519 129 L 1519 435 Q 1519 443 1511 443 L 1437 443" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="payments" data-edge-to="reservations" data-edge-label="pago opcional" data-edge-key="11" data-edge-id="payment_reservation" data-er-ends="one optional" data-composition-points="1462,691.5;1486,691.5;1486,184;1437,184" d="M 1462 691.5 L 1478 691.5 Q 1486 691.5 1486 683.5 L 1486 192 Q 1486 184 1478 184 L 1437 184" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="tickets" data-edge-to="reservation_items" data-edge-label="emitido desde" data-edge-key="12" data-edge-id="tickets_item" data-er-ends="many one" data-composition-points="1601,121;1461,121;1461,443;1437,443" d="M 1601 121 L 1469 121 Q 1461 121 1461 129 L 1461 435 Q 1461 443 1453 443 L 1437 443" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="ticket_scans" data-edge-to="tickets" data-edge-label="intento sobre" data-edge-key="13" data-edge-id="scans_ticket" data-er-ends="many one" data-composition-points="1743.5,362;1743.5,202" d="M 1743.5 362 L 1743.5 202" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="ticket_scans" data-edge-to="users" data-edge-label="validado por" data-edge-key="14" data-edge-id="scans_user" data-er-ends="many one" data-composition-points="1743.5,524;1743.5,548;316,548;316,142;292,142" d="M 1743.5 524 L 1743.5 540 Q 1743.5 548 1735.5 548 L 324 548 Q 316 548 316 540 L 316 150 Q 316 142 308 142 L 292 142" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="audit_logs" data-edge-to="users" data-edge-label="actor opcional" data-edge-key="15" data-edge-id="audit_user" data-er-ends="many one optional" data-composition-points="1743.5,783;1743.5,807;316,807;316,142;292,142" d="M 1743.5 783 L 1743.5 799 Q 1743.5 807 1735.5 807 L 324 807 Q 316 807 316 799 L 316 150 Q 316 142 308 142 L 292 142" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="ticket_scans" data-edge-to="users" data-edge-label="validado por" data-edge-key="14" data-edge-id="scans_user" data-er-ends="many one" data-composition-points="1743.5,524;1743.5,548;316,548;316,152.5;292,152.5" d="M 1743.5 524 L 1743.5 540 Q 1743.5 548 1735.5 548 L 324 548 Q 316 548 316 540 L 316 160.5 Q 316 152.5 308 152.5 L 292 152.5" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="audit_logs" data-edge-to="users" data-edge-label="actor opcional" data-edge-key="15" data-edge-id="audit_user" data-er-ends="many one optional" data-composition-points="1743.5,783;1743.5,807;316,807;316,152.5;292,152.5" d="M 1743.5 783 L 1743.5 799 Q 1743.5 807 1735.5 807 L 324 807 Q 316 807 316 799 L 316 160.5 Q 316 152.5 308 152.5 L 292 152.5" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-optional-end)"/>
 
         <!-- Entities -->
         <g id="node-users" data-node-id="users" data-node-label="Users" tabindex="0" role="button" aria-label="Enfocar Users, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="Identity" data-node-context="Entidad" class="er-hue-database">
           <title>Users · Entidad · Identity</title>
-          <rect x="32" y="40" width="260" height="204" rx="8" class="c-mask"/>
-          <rect x="32" y="40" width="260" height="204" rx="8" class="c-database er-table" data-animate="node" style="--step:1" stroke-width="1.2"/>
+          <rect x="32" y="40" width="260" height="225" rx="8" class="c-mask"/>
+          <rect x="32" y="40" width="260" height="225" rx="8" class="c-database er-table" data-animate="node" style="--step:1" stroke-width="1.2"/>
           <path class="er-table-header" d="M 40 40 H 284 A 8 8 0 0 1 292 48 V 70 H 32 V 48 A 8 8 0 0 1 40 40 Z"/>
           <path class="er-table-cap" d="M 44 41.4 H 280" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(40 47) scale(0.875)">
@@ -5409,22 +5409,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <line x1="32" y1="175" x2="292" y2="175" class="c-grid er-row-rule" stroke-width="0.5"/>
             <rect x="36" y="176" width="252" height="19" rx="4" class="er-zebra"/>
 
-            <text data-detail="context" x="74" y="191" class="t-primary" font-size="11">IsActive</text>
-            <text data-detail="context" x="280" y="191" class="er-type" font-size="10.5" text-anchor="end">bit</text>
+            <text data-detail="context" x="74" y="191" class="t-primary" font-size="11">AvatarUrl</text>
+            <text data-detail="context" x="280" y="191" class="er-type" font-size="10.5" text-anchor="end">nvarchar(2048) NULL</text>
           </g>
           <g data-detail="context" data-er-row="6">
             <line x1="32" y1="196" x2="292" y2="196" class="c-grid er-row-rule" stroke-width="0.5"/>
 
 
-            <text data-detail="context" x="74" y="212" class="t-primary" font-size="11">CreatedAt</text>
-            <text data-detail="context" x="280" y="212" class="er-type" font-size="10.5" text-anchor="end">datetime2</text>
+            <text data-detail="context" x="74" y="212" class="t-primary" font-size="11">IsActive</text>
+            <text data-detail="context" x="280" y="212" class="er-type" font-size="10.5" text-anchor="end">bit</text>
           </g>
           <g data-detail="context" data-er-row="7">
             <line x1="32" y1="217" x2="292" y2="217" class="c-grid er-row-rule" stroke-width="0.5"/>
             <rect x="36" y="218" width="252" height="19" rx="4" class="er-zebra"/>
 
-            <text data-detail="context" x="74" y="233" class="t-primary" font-size="11">UpdatedAt</text>
+            <text data-detail="context" x="74" y="233" class="t-primary" font-size="11">CreatedAt</text>
             <text data-detail="context" x="280" y="233" class="er-type" font-size="10.5" text-anchor="end">datetime2</text>
+          </g>
+          <g data-detail="context" data-er-row="8">
+            <line x1="32" y1="238" x2="292" y2="238" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text data-detail="context" x="74" y="254" class="t-primary" font-size="11">UpdatedAt</text>
+            <text data-detail="context" x="280" y="254" class="er-type" font-size="10.5" text-anchor="end">datetime2</text>
           </g>
         </g>
 
@@ -5571,14 +5578,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
             <text data-detail="context" x="396" y="254" class="t-primary" font-size="11">Latitude</text>
-            <text data-detail="context" x="602" y="254" class="er-type" font-size="10.5" text-anchor="end">decimal(9,6)</text>
+            <text data-detail="context" x="602" y="254" class="er-type" font-size="10.5" text-anchor="end">decimal(9,6) NULL</text>
           </g>
           <g data-detail="context" data-er-row="9">
             <line x1="354" y1="259" x2="614" y2="259" class="c-grid er-row-rule" stroke-width="0.5"/>
             <rect x="358" y="260" width="252" height="19" rx="4" class="er-zebra"/>
 
             <text data-detail="context" x="396" y="275" class="t-primary" font-size="11">Longitude</text>
-            <text data-detail="context" x="602" y="275" class="er-type" font-size="10.5" text-anchor="end">decimal(9,6)</text>
+            <text data-detail="context" x="602" y="275" class="er-type" font-size="10.5" text-anchor="end">decimal(9,6) NULL</text>
           </g>
           <g data-detail="context" data-er-row="10">
             <line x1="354" y1="280" x2="614" y2="280" class="c-grid er-row-rule" stroke-width="0.5"/>
@@ -5690,14 +5697,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <rect x="358" y="673" width="252" height="19" rx="4" class="er-zebra"/>
 
             <text data-detail="context" x="396" y="688" class="t-primary" font-size="11">OpensAt</text>
-            <text data-detail="context" x="602" y="688" class="er-type" font-size="10.5" text-anchor="end">time</text>
+            <text data-detail="context" x="602" y="688" class="er-type" font-size="10.5" text-anchor="end">time NULL</text>
           </g>
           <g data-detail="context" data-er-row="4">
             <line x1="354" y1="693" x2="614" y2="693" class="c-grid er-row-rule" stroke-width="0.5"/>
 
 
             <text data-detail="context" x="396" y="709" class="t-primary" font-size="11">ClosesAt</text>
-            <text data-detail="context" x="602" y="709" class="er-type" font-size="10.5" text-anchor="end">time</text>
+            <text data-detail="context" x="602" y="709" class="er-type" font-size="10.5" text-anchor="end">time NULL</text>
           </g>
           <g data-detail="context" data-er-row="5">
             <line x1="354" y1="714" x2="614" y2="714" class="c-grid er-row-rule" stroke-width="0.5"/>
@@ -5830,14 +5837,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
             <text data-detail="context" x="801" y="492" class="t-primary" font-size="11">MinAge</text>
-            <text data-detail="context" x="1007" y="492" class="er-type" font-size="10.5" text-anchor="end">smallint</text>
+            <text data-detail="context" x="1007" y="492" class="er-type" font-size="10.5" text-anchor="end">smallint NULL</text>
           </g>
           <g data-detail="context" data-er-row="5">
             <line x1="759" y1="497" x2="1019" y2="497" class="c-grid er-row-rule" stroke-width="0.5"/>
             <rect x="763" y="498" width="252" height="19" rx="4" class="er-zebra"/>
 
             <text data-detail="context" x="801" y="513" class="t-primary" font-size="11">MaxAge</text>
-            <text data-detail="context" x="1007" y="513" class="er-type" font-size="10.5" text-anchor="end">smallint</text>
+            <text data-detail="context" x="1007" y="513" class="er-type" font-size="10.5" text-anchor="end">smallint NULL</text>
           </g>
           <g data-detail="context" data-er-row="6">
             <line x1="759" y1="518" x2="1019" y2="518" class="c-grid er-row-rule" stroke-width="0.5"/>
@@ -5913,8 +5920,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <g id="node-reservations" data-node-id="reservations" data-node-label="Reservations" tabindex="0" role="button" aria-label="Enfocar Reservations, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="Reservations" data-node-context="Entidad" class="er-hue-cloud">
           <title>Reservations · Entidad · Reservations</title>
-          <rect x="1177" y="40" width="260" height="267" rx="8" class="c-mask"/>
-          <rect x="1177" y="40" width="260" height="267" rx="8" class="c-database er-table" data-animate="node" style="--step:7" stroke-width="1.2"/>
+          <rect x="1177" y="40" width="260" height="288" rx="8" class="c-mask"/>
+          <rect x="1177" y="40" width="260" height="288" rx="8" class="c-database er-table" data-animate="node" style="--step:7" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1185 40 H 1429 A 8 8 0 0 1 1437 48 V 70 H 1177 V 48 A 8 8 0 0 1 1185 40 Z"/>
           <path class="er-table-cap" d="M 1189 41.4 H 1425" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1185 47) scale(0.875)">
@@ -5977,7 +5984,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <rect x="1181" y="218" width="252" height="19" rx="4" class="er-zebra"/>
 
             <text data-detail="context" x="1219" y="233" class="t-primary" font-size="11">ExpiresAt</text>
-            <text data-detail="context" x="1425" y="233" class="er-type" font-size="10.5" text-anchor="end">datetime2</text>
+            <text data-detail="context" x="1425" y="233" class="er-type" font-size="10.5" text-anchor="end">datetime2 NULL</text>
           </g>
           <g data-detail="context" data-er-row="8">
             <line x1="1177" y1="238" x2="1437" y2="238" class="c-grid er-row-rule" stroke-width="0.5"/>
@@ -5997,8 +6004,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <line x1="1177" y1="280" x2="1437" y2="280" class="c-grid er-row-rule" stroke-width="0.5"/>
 
 
-            <text data-detail="context" x="1219" y="296" class="t-primary" font-size="11">RowVersion</text>
-            <text data-detail="context" x="1425" y="296" class="er-type" font-size="10.5" text-anchor="end">rowversion</text>
+            <text data-detail="context" x="1219" y="296" class="t-primary" font-size="11">CancelledAt</text>
+            <text data-detail="context" x="1425" y="296" class="er-type" font-size="10.5" text-anchor="end">datetime2 NULL</text>
+          </g>
+          <g data-detail="context" data-er-row="11">
+            <line x1="1177" y1="301" x2="1437" y2="301" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="1181" y="302" width="252" height="19" rx="4" class="er-zebra"/>
+
+            <text data-detail="context" x="1219" y="317" class="t-primary" font-size="11">RowVersion</text>
+            <text data-detail="context" x="1425" y="317" class="er-type" font-size="10.5" text-anchor="end">rowversion</text>
           </g>
         </g>
 
@@ -6115,9 +6129,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <g data-detail="context" data-er-row="6">
             <line x1="1152" y1="735" x2="1462" y2="735" class="c-grid er-row-rule" stroke-width="0.5"/>
 
-
+            <rect x="1162" y="741" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="uk"/><text data-detail="context" x="1173" y="751" class="t-muted" font-size="9" font-weight="600">UK</text>
             <text data-detail="context" x="1214" y="751" class="t-primary" font-size="11">Reference</text>
-            <text data-detail="context" x="1450" y="751" class="er-type" font-size="10.5" text-anchor="end">nvarchar(100) UNIQUE NULL</text>
+            <text data-detail="context" x="1450" y="751" class="er-type" font-size="10.5" text-anchor="end">nvarchar(100)</text>
           </g>
           <g data-detail="context" data-er-row="7">
             <line x1="1152" y1="756" x2="1462" y2="756" class="c-grid er-row-rule" stroke-width="0.5"/>
@@ -6247,6 +6261,76 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
         </g>
 
+        <g id="node-news_articles" data-node-id="news_articles" data-node-label="NewsArticles" tabindex="0" role="button" aria-label="Enfocar NewsArticles, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="Administration" data-node-context="Entidad" class="er-hue-security">
+          <title>NewsArticles · Entidad · Administration</title>
+          <rect x="1613.5" y="838" width="260" height="204" rx="8" class="c-mask"/>
+          <rect x="1613.5" y="838" width="260" height="204" rx="8" class="c-database er-table" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          <path class="er-table-header" d="M 1621.5 838 H 1865.5 A 8 8 0 0 1 1873.5 846 V 868 H 1613.5 V 846 A 8 8 0 0 1 1621.5 838 Z"/>
+          <path class="er-table-cap" d="M 1625.5 839.4 H 1861.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1621.5 845) scale(0.875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" x="1743.5" y="857" class="t-primary er-title" font-size="13" font-weight="700" text-anchor="middle">NewsArticles</text>
+          <line x1="1613.5" y1="868" x2="1873.5" y2="868" class="c-grid er-header-rule" stroke-width="1"/>
+          <g data-detail="context" data-er-row="0">
+            <line x1="1613.5" y1="868" x2="1873.5" y2="868" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+            <rect x="1623.5" y="874" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="pk"/><text data-detail="context" x="1634.5" y="884" class="t-database" font-size="9" font-weight="600">PK</text>
+            <text data-detail="context" x="1655.5" y="884" class="t-primary er-name-pk" font-size="11">Id</text>
+            <text data-detail="context" x="1861.5" y="884" class="er-type" font-size="10.5" text-anchor="end">uniqueidentifier</text>
+          </g>
+          <g data-detail="context" data-er-row="1">
+            <line x1="1613.5" y1="889" x2="1873.5" y2="889" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="1617.5" y="890" width="252" height="19" rx="4" class="er-zebra"/>
+
+            <text data-detail="context" x="1655.5" y="905" class="t-primary" font-size="11">Title</text>
+            <text data-detail="context" x="1861.5" y="905" class="er-type" font-size="10.5" text-anchor="end">nvarchar(200)</text>
+          </g>
+          <g data-detail="context" data-er-row="2">
+            <line x1="1613.5" y1="910" x2="1873.5" y2="910" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text data-detail="context" x="1655.5" y="926" class="t-primary" font-size="11">Summary</text>
+            <text data-detail="context" x="1861.5" y="926" class="er-type" font-size="10.5" text-anchor="end">nvarchar(1200)</text>
+          </g>
+          <g data-detail="context" data-er-row="3">
+            <line x1="1613.5" y1="931" x2="1873.5" y2="931" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="1617.5" y="932" width="252" height="19" rx="4" class="er-zebra"/>
+
+            <text data-detail="context" x="1655.5" y="947" class="t-primary" font-size="11">ImageUrl</text>
+            <text data-detail="context" x="1861.5" y="947" class="er-type" font-size="10.5" text-anchor="end">nvarchar(2048)</text>
+          </g>
+          <g data-detail="context" data-er-row="4">
+            <line x1="1613.5" y1="952" x2="1873.5" y2="952" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text data-detail="context" x="1655.5" y="968" class="t-primary" font-size="11">PublishedAt</text>
+            <text data-detail="context" x="1861.5" y="968" class="er-type" font-size="10.5" text-anchor="end">datetime2</text>
+          </g>
+          <g data-detail="context" data-er-row="5">
+            <line x1="1613.5" y1="973" x2="1873.5" y2="973" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="1617.5" y="974" width="252" height="19" rx="4" class="er-zebra"/>
+
+            <text data-detail="context" x="1655.5" y="989" class="t-primary" font-size="11">IsPublished</text>
+            <text data-detail="context" x="1861.5" y="989" class="er-type" font-size="10.5" text-anchor="end">bit</text>
+          </g>
+          <g data-detail="context" data-er-row="6">
+            <line x1="1613.5" y1="994" x2="1873.5" y2="994" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text data-detail="context" x="1655.5" y="1010" class="t-primary" font-size="11">CreatedAt</text>
+            <text data-detail="context" x="1861.5" y="1010" class="er-type" font-size="10.5" text-anchor="end">datetime2</text>
+          </g>
+          <g data-detail="context" data-er-row="7">
+            <line x1="1613.5" y1="1015" x2="1873.5" y2="1015" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="1617.5" y="1016" width="252" height="19" rx="4" class="er-zebra"/>
+
+            <text data-detail="context" x="1655.5" y="1031" class="t-primary" font-size="11">UpdatedAt</text>
+            <text data-detail="context" x="1861.5" y="1031" class="er-type" font-size="10.5" text-anchor="end">datetime2</text>
+          </g>
+        </g>
+
         <g id="node-audit_logs" data-node-id="audit_logs" data-node-label="AuditLogs" tabindex="0" role="button" aria-label="Enfocar AuditLogs, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="Administration" data-node-context="Entidad" class="er-hue-security">
           <title>AuditLogs · Entidad · Administration</title>
           <rect x="1613.5" y="579" width="260" height="204" rx="8" class="c-mask"/>
@@ -6319,8 +6403,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Relationship labels -->
         <g data-detail="context" data-edge-from="user_roles" data-edge-to="users" data-edge-label="usuario" data-edge-key="0" data-edge-id="user_roles_user" data-er-ends="many one">
-          <rect x="260.94000000000005" y="499.875" width="49.06" height="14" rx="3" class="c-mask"/>
-          <text x="285.47" y="509.875" class="t-muted" font-size="9" text-anchor="middle">usuario</text>
+          <rect x="260.94000000000005" y="502.5" width="49.06" height="14" rx="3" class="c-mask"/>
+          <text x="285.47" y="512.5" class="t-muted" font-size="9" text-anchor="middle">usuario</text>
         </g>
         <g data-detail="context" data-edge-from="user_roles" data-edge-to="roles" data-edge-label="rol" data-edge-key="1" data-edge-id="user_roles_role" data-er-ends="many one">
           <rect x="114" y="513" width="30" height="14" rx="3" class="c-mask"/>
@@ -6347,28 +6431,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text x="844.89" y="565" class="t-muted" font-size="9" text-anchor="middle">precio de</text>
         </g>
         <g data-detail="context" data-edge-from="reservations" data-edge-to="users" data-edge-label="realizada por" data-edge-key="7" data-edge-id="reservations_user" data-er-ends="many one">
-          <rect x="1042.46" y="87.25" width="82.54" height="14" rx="3" class="c-mask"/>
-          <text x="1083.73" y="97.25" class="t-muted" font-size="9" text-anchor="middle">realizada por</text>
+          <rect x="1050.46" y="104.5" width="82.54" height="14" rx="3" class="c-mask"/>
+          <text x="1091.73" y="114.5" class="t-muted" font-size="9" text-anchor="middle">realizada por</text>
         </g>
         <g data-detail="context" data-edge-from="reservations" data-edge-to="visit_sessions" data-edge-label="reserva cupo" data-edge-key="8" data-edge-id="reservations_session" data-er-ends="many one">
-          <rect x="1059.52" y="187" width="76.96" height="14" rx="3" class="c-mask"/>
-          <text x="1098" y="197" class="t-muted" font-size="9" text-anchor="middle">reserva cupo</text>
+          <rect x="1048.54" y="134" width="76.96" height="14" rx="3" class="c-mask"/>
+          <text x="1087.02" y="144" class="t-muted" font-size="9" text-anchor="middle">reserva cupo</text>
         </g>
         <g data-detail="context" data-edge-from="reservation_items" data-edge-to="reservations" data-edge-label="detalle de" data-edge-key="9" data-edge-id="items_reservation" data-er-ends="many one">
-          <rect x="1215.1999999999998" y="327.5" width="65.8" height="14" rx="3" class="c-mask"/>
-          <text x="1248.1" y="337.5" class="t-muted" font-size="9" text-anchor="middle">detalle de</text>
+          <rect x="1215.1999999999998" y="338" width="65.8" height="14" rx="3" class="c-mask"/>
+          <text x="1248.1" y="348" class="t-muted" font-size="9" text-anchor="middle">detalle de</text>
         </g>
         <g data-detail="context" data-edge-from="reservation_items" data-edge-to="ticket_types" data-edge-label="tipo" data-edge-key="10" data-edge-id="items_type" data-er-ends="many one">
           <rect x="1081.84" y="423" width="32.32" height="14" rx="3" class="c-mask"/>
           <text x="1098" y="433" class="t-muted" font-size="9" text-anchor="middle">tipo</text>
         </g>
         <g data-detail="context" data-edge-from="payments" data-edge-to="reservations" data-edge-label="pago opcional" data-edge-key="11" data-edge-id="payment_reservation" data-er-ends="one optional">
-          <rect x="1397.46" y="555" width="82.54" height="14" rx="3" class="c-mask"/>
-          <text x="1438.73" y="565" class="t-muted" font-size="9" text-anchor="middle">pago opcional</text>
+          <rect x="1492" y="430.75" width="82.54" height="14" rx="3" class="c-mask"/>
+          <text x="1533.27" y="440.75" class="t-muted" font-size="9" text-anchor="middle">pago opcional</text>
         </g>
         <g data-detail="context" data-edge-from="tickets" data-edge-to="reservation_items" data-edge-label="emitido desde" data-edge-key="12" data-edge-id="tickets_item" data-er-ends="many one">
-          <rect x="1525" y="275" width="82.54" height="14" rx="3" class="c-mask"/>
-          <text x="1566.27" y="285" class="t-muted" font-size="9" text-anchor="middle">emitido desde</text>
+          <rect x="1489.73" y="101" width="82.54" height="14" rx="3" class="c-mask"/>
+          <text x="1531" y="111" class="t-muted" font-size="9" text-anchor="middle">emitido desde</text>
         </g>
         <g data-detail="context" data-edge-from="ticket_scans" data-edge-to="tickets" data-edge-label="intento sobre" data-edge-key="13" data-edge-id="scans_ticket" data-er-ends="many one">
           <rect x="1654.96" y="275" width="82.54" height="14" rx="3" class="c-mask"/>
@@ -6385,30 +6469,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="24" y="826" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
-          <g data-legend-semantic-kind="pk" data-legend-x="24" data-legend-baseline="846" data-legend-width="153">
-            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Clave primaria" x="18" y="831" width="165" height="22" rx="11"/><rect x="24" y="836" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="pk"/><text x="35" y="846" class="t-database" text-anchor="middle" font-size="9" font-weight="600">PK</text>
-            <text x="54" y="846" class="t-primary" font-size="12" font-weight="600">Clave primaria</text>
+          <text x="24" y="1064" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
+          <g data-legend-semantic-kind="pk" data-legend-x="24" data-legend-baseline="1084" data-legend-width="153">
+            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Clave primaria" x="18" y="1069" width="165" height="22" rx="11"/><rect x="24" y="1074" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="pk"/><text x="35" y="1084" class="t-database" text-anchor="middle" font-size="9" font-weight="600">PK</text>
+            <text x="54" y="1084" class="t-primary" font-size="12" font-weight="600">Clave primaria</text>
           </g>
-          <g data-legend-semantic-kind="fk" data-legend-x="199" data-legend-baseline="846" data-legend-width="144">
-            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Clave foránea" x="193" y="831" width="156" height="22" rx="11"/><rect x="199" y="836" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text x="210" y="846" class="t-messagebus" text-anchor="middle" font-size="9" font-weight="600">FK</text>
-            <text x="229" y="846" class="t-primary" font-size="12" font-weight="600">Clave foránea</text>
+          <g data-legend-semantic-kind="fk" data-legend-x="199" data-legend-baseline="1084" data-legend-width="144">
+            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Clave foránea" x="193" y="1069" width="156" height="22" rx="11"/><rect x="199" y="1074" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text x="210" y="1084" class="t-messagebus" text-anchor="middle" font-size="9" font-weight="600">FK</text>
+            <text x="229" y="1084" class="t-primary" font-size="12" font-weight="600">Clave foránea</text>
           </g>
-          <g data-legend-semantic-kind="uk" data-legend-x="365" data-legend-baseline="846" data-legend-width="126">
-            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Clave única" x="359" y="831" width="138" height="22" rx="11"/><rect x="365" y="836" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="uk"/><text x="376" y="846" class="t-muted" text-anchor="middle" font-size="9" font-weight="600">UK</text>
-            <text x="395" y="846" class="t-primary" font-size="12" font-weight="600">Clave única</text>
+          <g data-legend-semantic-kind="uk" data-legend-x="365" data-legend-baseline="1084" data-legend-width="126">
+            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Clave única" x="359" y="1069" width="138" height="22" rx="11"/><rect x="365" y="1074" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="uk"/><text x="376" y="1084" class="t-muted" text-anchor="middle" font-size="9" font-weight="600">UK</text>
+            <text x="395" y="1084" class="t-primary" font-size="12" font-weight="600">Clave única</text>
           </g>
-          <g data-legend-semantic-kind="one" data-legend-x="513" data-legend-baseline="846" data-legend-width="75">
-            <line x1="509" y1="834" x2="509" y2="850" class="er-legend-divider" stroke-width="1"/><rect class="er-legend-hit" tabindex="0" role="img" aria-label="Uno" x="517" y="831" width="77" height="22" rx="11"/><line x1="523" y1="842" x2="551" y2="842" class="er-legend-route" stroke-width="1.5"/><line x1="551" y1="835" x2="551" y2="849" class="er-legend-edge" stroke-width="2"/><g class="er-legend-glyph" transform="translate(529 834)" style="stroke: var(--text-muted)" stroke-width="1.75" fill="none"><path d="M 17 1 L 17 15"/></g>
-            <text x="561" y="846" class="t-primary" font-size="12" font-weight="600">Uno</text>
+          <g data-legend-semantic-kind="one" data-legend-x="513" data-legend-baseline="1084" data-legend-width="75">
+            <line x1="509" y1="1072" x2="509" y2="1088" class="er-legend-divider" stroke-width="1"/><rect class="er-legend-hit" tabindex="0" role="img" aria-label="Uno" x="517" y="1069" width="77" height="22" rx="11"/><line x1="523" y1="1080" x2="551" y2="1080" class="er-legend-route" stroke-width="1.5"/><line x1="551" y1="1073" x2="551" y2="1087" class="er-legend-edge" stroke-width="2"/><g class="er-legend-glyph" transform="translate(529 1072)" style="stroke: var(--text-muted)" stroke-width="1.75" fill="none"><path d="M 17 1 L 17 15"/></g>
+            <text x="561" y="1084" class="t-primary" font-size="12" font-weight="600">Uno</text>
           </g>
-          <g data-legend-semantic-kind="many" data-legend-x="610" data-legend-baseline="846" data-legend-width="91">
-            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Muchos" x="604" y="831" width="103" height="22" rx="11"/><line x1="610" y1="842" x2="638" y2="842" class="er-legend-route" stroke-width="1.5"/><line x1="638" y1="835" x2="638" y2="849" class="er-legend-edge" stroke-width="2"/><g class="er-legend-glyph" transform="translate(616 834)" style="stroke: var(--text-muted)" stroke-width="1.75" fill="none"><path d="M 8 8 L 22 1 M 8 8 L 22 8 M 8 8 L 22 15"/></g>
-            <text x="648" y="846" class="t-primary" font-size="12" font-weight="600">Muchos</text>
+          <g data-legend-semantic-kind="many" data-legend-x="610" data-legend-baseline="1084" data-legend-width="91">
+            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Muchos" x="604" y="1069" width="103" height="22" rx="11"/><line x1="610" y1="1080" x2="638" y2="1080" class="er-legend-route" stroke-width="1.5"/><line x1="638" y1="1073" x2="638" y2="1087" class="er-legend-edge" stroke-width="2"/><g class="er-legend-glyph" transform="translate(616 1072)" style="stroke: var(--text-muted)" stroke-width="1.75" fill="none"><path d="M 8 8 L 22 1 M 8 8 L 22 8 M 8 8 L 22 15"/></g>
+            <text x="648" y="1084" class="t-primary" font-size="12" font-weight="600">Muchos</text>
           </g>
-          <g data-legend-semantic-kind="optional" data-legend-x="723" data-legend-baseline="846" data-legend-width="108">
-            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Opcional" x="717" y="831" width="120" height="22" rx="11"/><line x1="723" y1="842" x2="751" y2="842" class="er-legend-route" stroke-width="1.5"/><line x1="751" y1="835" x2="751" y2="849" class="er-legend-edge" stroke-width="2"/><g class="er-legend-glyph" transform="translate(729 834)" style="stroke: var(--text-muted)" stroke-width="1.75" fill="none"><circle cx="3.5" cy="8" r="2.6" class="c-mask"/><circle cx="3.5" cy="8" r="2.6"/></g>
-            <text x="761" y="846" class="t-primary" font-size="12" font-weight="600">Opcional</text>
+          <g data-legend-semantic-kind="optional" data-legend-x="723" data-legend-baseline="1084" data-legend-width="108">
+            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="Opcional" x="717" y="1069" width="120" height="22" rx="11"/><line x1="723" y1="1080" x2="751" y2="1080" class="er-legend-route" stroke-width="1.5"/><line x1="751" y1="1073" x2="751" y2="1087" class="er-legend-edge" stroke-width="2"/><g class="er-legend-glyph" transform="translate(729 1072)" style="stroke: var(--text-muted)" stroke-width="1.75" fill="none"><circle cx="3.5" cy="8" r="2.6" class="c-mask"/><circle cx="3.5" cy="8" r="2.6"/></g>
+            <text x="761" y="1084" class="t-primary" font-size="12" font-weight="600">Opcional</text>
           </g>
         </g>
       </svg>
@@ -6618,9 +6702,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Reserva y emisión</h3>
         </div>
         <ul>
-          <li>Una reserva contiene uno o más detalles y puede tener un pago simulado.</li>
+          <li>Una reserva contiene uno o más detalles y puede tener un pago Stripe o Yape.</li>
           <li>Cada unidad de ReservationItems puede emitir un Ticket individual.</li>
           <li>TicketScans conserva todos los intentos de validación.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot violet"></div>
+          <h3>Administración editorial</h3>
+        </div>
+        <ul>
+          <li>AuditLogs conserva el actor y los cambios relevantes de administración.</li>
+          <li>NewsArticles publica contenido editorial sin depender de una relación física.</li>
+          <li>AvatarUrl almacena únicamente la URL opcional validada desde la identidad Google.</li>
         </ul>
       </div>
     </div>
