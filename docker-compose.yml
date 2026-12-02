@@ -1,10 +1,10 @@
-# Riku: SQL Server + API ASP.NET Core.
-# Copia .env.example a .env y define los secretos antes de ejecutar:
-#   docker compose up -d --build
+# En desarrollo local Docker ejecuta únicamente la base de datos. La API corre con `dotnet run`.
+#   docker compose up -d sqlserver
 name: riku
 
 services:
   sqlserver:
+    container_name: Riku
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       ACCEPT_EULA: "Y"
@@ -20,37 +20,6 @@ services:
       timeout: 5s
       retries: 12
       start_period: 30s
-    restart: unless-stopped
-
-  api:
-    build:
-      context: ./backend-riku
-    image: riku-api:${API_IMAGE_TAG:-latest}
-    depends_on:
-      sqlserver:
-        condition: service_healthy
-    environment:
-      ASPNETCORE_ENVIRONMENT: ${API_ENVIRONMENT:-Production}
-      ConnectionStrings__Riku: "Server=sqlserver,1433;Database=${SQLSERVER_DATABASE:-Riku};User Id=${SQLSERVER_USER:-sa};Password=${SQLSERVER_PASSWORD:-${MSSQL_SA_PASSWORD}};Encrypt=true;TrustServerCertificate=true"
-      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Define JWT_SIGNING_KEY en .env (32 bytes o más)}
-      Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-60}
-      Database__ApplyMigrationsOnStartup: ${APPLY_MIGRATIONS:-true}
-      Database__SeedDemoData: ${SEED_DEMO_DATA:-false}
-      Database__AdminEmail: ${ADMIN_EMAIL:-}
-      Database__AdminPassword: ${ADMIN_PASSWORD:-}
-      Riku__TimeZone: ${RIKU_TIME_ZONE:-America/Lima}
-      Ticketing__RequireVisitDate: ${REQUIRE_VISIT_DATE:-true}
-      Cors__AllowedOrigins__0: ${FRONTEND_ORIGIN:-http://localhost:5173}
-      OpenApi__Enabled: ${OPENAPI_ENABLED:-false}
-      Http__UseForwardedHeaders: "true"
-    ports:
-      - "${API_PORT:-8080}:8080"
-    healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health/ready HTTP/1.0\r\nHost: localhost\r\n\r\n\" >&3 && head -n 1 <&3 | grep -q \" 200 \"'"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 40s
     restart: unless-stopped
 
 volumes:
