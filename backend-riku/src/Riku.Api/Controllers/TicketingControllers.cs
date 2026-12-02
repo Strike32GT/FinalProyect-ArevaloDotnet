@@ -46,11 +46,31 @@ public sealed class AdminTicketsController(TicketService tickets) : ControllerBa
 [Route("api/admin")]
 [Authorize(Policy = AuthorizationPolicies.Administrator)]
 [Tags("Administration")]
-public sealed class AdminDashboardController(AdministrationService administration) : ControllerBase
+public sealed class AdminDashboardController(AdministrationService administration, AnalyticsService analytics) : ControllerBase
 {
     [HttpGet("dashboard")]
-    public Task<DashboardDto> Dashboard(CancellationToken cancellationToken) =>
-        administration.GetDashboardAsync(cancellationToken);
+    public async Task<ActionResult<DashboardAnalyticsDto>> Dashboard([FromQuery] int days = 30, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await analytics.GetDashboardAsync(days, cancellationToken));
+
+    [HttpGet("analytics/museums")]
+    public async Task<ActionResult<AnalyticsResponseDto>> Museums([FromQuery] int days = 30, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await analytics.GetMuseumsAsync(days, cancellationToken));
+
+    [HttpGet("analytics/sessions")]
+    public async Task<ActionResult<AnalyticsResponseDto>> Sessions([FromQuery] int days = 30, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await analytics.GetSessionsAsync(days, cancellationToken));
+
+    [HttpGet("analytics/prices")]
+    public async Task<ActionResult<AnalyticsResponseDto>> Prices([FromQuery] int days = 30, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await analytics.GetPricesAsync(days, cancellationToken));
+
+    [HttpGet("analytics/reservations")]
+    public async Task<ActionResult<AnalyticsResponseDto>> Reservations([FromQuery] int days = 30, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await analytics.GetReservationsAsync(days, cancellationToken));
+
+    [HttpGet("analytics/users")]
+    public async Task<ActionResult<AnalyticsResponseDto>> Users([FromQuery] int days = 30, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await analytics.GetUsersAsync(days, cancellationToken));
 
     [HttpGet("audit-logs")]
     public Task<PagedResult<AuditLogDto>> AuditLogs([FromQuery] AuditLogQuery query, CancellationToken cancellationToken) =>

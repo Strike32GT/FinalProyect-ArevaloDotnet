@@ -105,12 +105,12 @@ public sealed class UserAdminService(IRikuDbContext db, ICurrentUser currentUser
         return UserDto.From(user);
     }
 
-    /// <summary>Las cuentas no se eliminan físicamente para conservar reservas y auditoría.</summary>
-    public async Task<Result> DeactivateAsync(Guid id, CancellationToken cancellationToken)
+    /// <summary>Elimina físicamente una cuenta que aún no tiene historial operativo.</summary>
+    public async Task<Result> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         if (currentUser.UserId == id)
         {
-            return Error.Conflict("users.self_lockout", "No puedes desactivar tu propia cuenta.");
+            return Error.Conflict("users.self_delete", "No puedes eliminar tu propia cuenta.");
         }
 
         var user = await db.Users.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
@@ -119,7 +119,14 @@ public sealed class UserAdminService(IRikuDbContext db, ICurrentUser currentUser
             return UserNotFound();
         }
 
-        user.SetActive(false, clock.UtcNow);
+        var hasOperationalHistory = await db.Reservations.AnyAsync(item => item.UserId == id, cancellationToken)
+            || await db.TicketScans.AnyAsync(item => item.ScannedByUserId == id, cancellationToken);
+        if (hasOperationalHistory)
+        {
+            return Error.Conflict("users.has_history", "No se puede eliminar una cuenta con reservas o validaciones registradas.");
+        }
+
+        db.Users.Remove(user);
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

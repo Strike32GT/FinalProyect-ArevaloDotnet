@@ -13,6 +13,12 @@ namespace Riku.Api.Controllers;
 [Tags("Identity")]
 public sealed class AuthController(AuthService auth) : ControllerBase
 {
+    /// <summary>Expone el ClientId público para que la SPA inicialice Google Identity Services.</summary>
+    [HttpGet("google/config")]
+    [AllowAnonymous]
+    public IActionResult GoogleConfiguration([FromServices] IGoogleIdentityValidator validator, [FromServices] Microsoft.Extensions.Options.IOptions<Riku.Infrastructure.Identity.GoogleOptions> options) =>
+        validator.IsConfigured ? Ok(new { clientId = options.Value.ClientId }) : StatusCode(StatusCodes.Status503ServiceUnavailable, new ProblemDetails { Title = "Google no está configurado.", Status = StatusCodes.Status503ServiceUnavailable });
+
     /// <summary>Registra un visitante y devuelve su token de acceso.</summary>
     [HttpPost("register")]
     [ProducesResponseType<AuthResponse>(StatusCodes.Status201Created)]
@@ -29,6 +35,14 @@ public sealed class AuthController(AuthService auth) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await auth.LoginAsync(request, cancellationToken));
+
+    /// <summary>Verifica un ID token emitido por Google y crea el JWT local de Riku.</summary>
+    [HttpPost("google")]
+    [AllowAnonymous]
+    [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<AuthResponse>> LoginWithGoogle(GoogleLoginRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await auth.LoginWithGoogleAsync(request, cancellationToken));
 }
 
 [ApiController]
@@ -74,8 +88,8 @@ public sealed class AdminUsersController(UserAdminService users) : ControllerBas
     public async Task<ActionResult<UserDto>> Update(Guid id, UpdateUserRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await users.UpdateAsync(id, request, cancellationToken));
 
-    /// <summary>Desactiva la cuenta. No se elimina para conservar reservas y auditoría.</summary>
+    /// <summary>Elimina físicamente una cuenta sin historial operativo.</summary>
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Deactivate(Guid id, CancellationToken cancellationToken) =>
-        this.ToActionResult(await users.DeactivateAsync(id, cancellationToken));
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await users.DeleteAsync(id, cancellationToken));
 }

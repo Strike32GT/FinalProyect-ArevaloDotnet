@@ -51,6 +51,7 @@ public sealed class MuseumService(IRikuDbContext db, IClock clock)
                 museum.Slug,
                 museum.MuseumType,
                 museum.Description,
+                museum.Address,
                 museum.District,
                 museum.City,
                 museum.Images.OrderByDescending(image => image.IsCover).ThenBy(image => image.DisplayOrder).Select(image => image.Url).FirstOrDefault(),

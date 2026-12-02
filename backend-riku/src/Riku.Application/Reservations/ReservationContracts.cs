@@ -56,10 +56,34 @@ public sealed record PaymentRequest(Guid ReservationId, string ReservationCode, 
 
 public sealed record PaymentDecision(bool Approved, string Reference, string Message);
 
+public sealed record PaymentMethodsDto(bool StripeAvailable, bool YapeAvailable = true);
+
+public sealed record StripeCheckoutDto(Guid ReservationId, string CheckoutUrl, DateTime ExpiresAt);
+
+public sealed record StripeCheckoutRequest(
+    Guid ReservationId,
+    string ReservationCode,
+    decimal Amount,
+    string Currency,
+    string CustomerEmail,
+    DateTime ExpiresAt);
+
+public sealed record StripeCheckoutSession(string Url, string Reference);
+
 /// <summary>Strategy de pago. La implementación del MVP es simulada.</summary>
 public interface IPaymentStrategy
 {
     Task<PaymentDecision> ProcessAsync(PaymentRequest request, CancellationToken cancellationToken);
+}
+
+/// <summary>Adaptador para Stripe Checkout. La infraestructura verifica las firmas antes de confirmar pagos.</summary>
+public interface IStripeCheckoutGateway
+{
+    bool IsAvailable { get; }
+
+    Task<StripeCheckoutSession> CreateAsync(StripeCheckoutRequest request, CancellationToken cancellationToken);
+
+    bool TryReadCompletedEvent(string payload, string signature, out Guid reservationId, out string reference);
 }
 
 /// <summary>

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Riku.Application.Abstractions;
+using Riku.Domain.Catalog;
 using Riku.Domain.Common;
 using Riku.Domain.Scheduling;
 
@@ -27,8 +28,9 @@ public sealed class SessionBookingService(IRikuDbContext db, IClock clock) : ISe
             return Error.NotFound("session.not_found", "La sesión no existe.");
         }
 
-        var museumActive = await db.Museums.AnyAsync(museum => museum.Id == session.MuseumId && museum.IsActive, cancellationToken);
-        if (!museumActive)
+        var museum = await db.Museums.AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == session.MuseumId && item.IsActive, cancellationToken);
+        if (museum is null)
         {
             return Error.Conflict("museum.inactive", "El museo no está disponible para reservas.");
         }
@@ -62,7 +64,7 @@ public sealed class SessionBookingService(IRikuDbContext db, IClock clock) : ISe
             }
 
             currency = price.Currency;
-            booked.Add(new BookedLine(ticketType.Id, line.Quantity, price.Amount));
+            booked.Add(new BookedLine(ticketType.Id, line.Quantity, museum.MuseumType == MuseumType.National ? 0m : price.Amount));
         }
 
         var reserve = session.Reserve(booked.Sum(line => line.Quantity), clock.LocalNow);

@@ -36,6 +36,8 @@ public static class DependencyInjection
 
         // Administration
         services.AddScoped<AdministrationService>();
+        services.AddScoped<AnalyticsService>();
+        services.AddScoped<NewsService>();
 
         return services;
     }

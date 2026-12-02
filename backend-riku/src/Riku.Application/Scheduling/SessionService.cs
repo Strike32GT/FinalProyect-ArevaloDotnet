@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Riku.Application.Abstractions;
 using Riku.Application.Common;
+using Riku.Domain.Catalog;
 using Riku.Domain.Common;
 using Riku.Domain.Scheduling;
 
@@ -163,7 +164,7 @@ public sealed class SessionService(IRikuDbContext db, IClock clock)
     private async Task<PagedResult<SessionDto>> ProjectAsync(IQueryable<VisitSession> sessions, SessionQuery query, CancellationToken cancellationToken)
     {
         var page = await sessions
-            .Join(db.Museums, session => session.MuseumId, museum => museum.Id, (session, museum) => new { Session = session, MuseumName = museum.Name })
+            .Join(db.Museums, session => session.MuseumId, museum => museum.Id, (session, museum) => new { Session = session, MuseumName = museum.Name, museum.MuseumType })
             .OrderBy(item => item.Session.VisitDate)
             .ThenBy(item => item.Session.StartsAt)
             .ThenBy(item => item.MuseumName)
@@ -184,7 +185,7 @@ public sealed class SessionService(IRikuDbContext db, IClock clock)
                 .Where(type => type.MuseumId == session.MuseumId)
                 .Select(type => (type, price: type.ResolvePrice(session.VisitDate)))
                 .Where(pair => pair.price is not null)
-                .Select(pair => new SessionPriceDto(pair.type.Id, pair.type.Name, pair.price!.Amount, pair.price.Currency))
+                .Select(pair => new SessionPriceDto(pair.type.Id, pair.type.Name, item.MuseumType == MuseumType.National ? 0m : pair.price!.Amount, pair.price.Currency))
                 .ToList();
 
             var bookable = session.Status == VisitSessionStatus.Open && !session.HasStarted(localNow) && session.AvailableCapacity > 0 && prices.Count > 0;

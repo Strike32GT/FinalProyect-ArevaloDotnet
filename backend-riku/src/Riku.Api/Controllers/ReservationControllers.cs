@@ -30,15 +30,62 @@ public sealed class ReservationsController(ReservationService reservations) : Co
     public async Task<ActionResult<ReservationDto>> Get(Guid id, CancellationToken cancellationToken) =>
         this.ToActionResult(await reservations.GetAsync(id, cancellationToken));
 
-    /// <summary>Pago simulado (Card, Yape o Plin). Con <c>simulateRejection</c> se prueba un rechazo.</summary>
+    [HttpGet("payment-methods")]
+    public ActionResult<PaymentMethodsDto> PaymentMethods() => Ok(reservations.GetPaymentMethods());
+
+    /// <summary>Pago Yape simulado. Con <c>simulateRejection</c> se prueba un rechazo.</summary>
     [HttpPost("{id:guid}/payments")]
     public async Task<ActionResult<ReservationDto>> Pay(Guid id, PayReservationRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await reservations.PayAsync(id, request, cancellationToken));
+
+    /// <summary>Crea una sesión alojada de Stripe para una reserva pendiente.</summary>
+    [HttpPost("{id:guid}/stripe-checkout")]
+    public async Task<ActionResult<StripeCheckoutDto>> StartStripeCheckout(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await reservations.BeginStripeCheckoutAsync(id, cancellationToken));
 
     /// <summary>Cancela la reserva, devuelve los cupos y anula boletos vigentes.</summary>
     [HttpPost("{id:guid}/cancel")]
     public async Task<ActionResult<ReservationDto>> Cancel(Guid id, CancellationToken cancellationToken) =>
         this.ToActionResult(await reservations.CancelAsync(id, cancellationToken));
+}
+
+[ApiController]
+[Route("api/payments/stripe")]
+[AllowAnonymous]
+[Tags("Payments")]
+public sealed class StripeWebhookController(
+    IStripeCheckoutGateway stripe,
+    ReservationService reservations,
+    ILogger<StripeWebhookController> logger) : ControllerBase
+{
+    /// <summary>Recibe eventos firmados de Stripe. El navegador no puede confirmar pagos por esta ruta.</summary>
+    [HttpPost("webhook")]
+    public async Task<IActionResult> Webhook(CancellationToken cancellationToken)
+    {
+        using var reader = new StreamReader(Request.Body);
+        var payload = await reader.ReadToEndAsync(cancellationToken);
+        var signature = Request.Headers["Stripe-Signature"].ToString();
+
+        if (!stripe.TryReadCompletedEvent(payload, signature, out var reservationId, out var reference))
+        {
+            return BadRequest();
+        }
+
+        // Los eventos no relacionados con un pago completado se aceptan para que Stripe no los reintente.
+        if (reservationId == Guid.Empty)
+        {
+            return Ok();
+        }
+
+        var result = await reservations.ConfirmStripePaymentAsync(reservationId, reference, cancellationToken);
+        if (result.IsFailure)
+        {
+            // Un evento puede llegar duplicado o tarde; se conserva para auditoría, sin inducir reintentos infinitos.
+            logger.LogWarning("Stripe no confirmó la reserva {ReservationId}: {Code}.", reservationId, result.Error!.Code);
+        }
+
+        return Ok();
+    }
 }
 
 [ApiController]

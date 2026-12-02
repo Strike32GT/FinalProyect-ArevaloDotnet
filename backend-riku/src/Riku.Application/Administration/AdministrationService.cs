@@ -1,71 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Riku.Application.Abstractions;
 using Riku.Application.Common;
-using Riku.Domain.Identity;
-using Riku.Domain.Reservations;
-using Riku.Domain.Scheduling;
-using Riku.Domain.Ticketing;
 
 namespace Riku.Application.Administration;
-
-public sealed record DashboardDto(
-    int ActiveMuseums,
-    int UpcomingSessions,
-    int SessionsToday,
-    int RegisteredVisitors,
-    IReadOnlyDictionary<ReservationStatus, int> ReservationsByStatus,
-    decimal ConfirmedRevenue,
-    string Currency,
-    int TicketsIssued,
-    int TicketsUsed,
-    int TicketsUsedToday);
 
 public sealed record AuditLogQuery(string? EntityName = null, Guid? UserId = null, string? Action = null, DateTime? From = null, DateTime? To = null, int Page = 1, int PageSize = 20);
 
 public sealed record AuditLogDto(long Id, Guid? UserId, string? UserEmail, string EntityName, string EntityId, string Action, string? OldValues, string? NewValues, DateTime CreatedAt);
 
 /// <summary>Consultas operativas del panel administrativo y auditoría.</summary>
-public sealed class AdministrationService(IRikuDbContext db, IClock clock)
+public sealed class AdministrationService(IRikuDbContext db)
 {
-    public async Task<DashboardDto> GetDashboardAsync(CancellationToken cancellationToken)
-    {
-        var today = clock.LocalToday;
-        var localMidnightUtc = clock.UtcNow - (clock.LocalNow - clock.LocalNow.Date);
-
-        var activeMuseums = await db.Museums.CountAsync(museum => museum.IsActive, cancellationToken);
-        var upcomingSessions = await db.VisitSessions.CountAsync(session => session.Status == VisitSessionStatus.Open && session.VisitDate >= today, cancellationToken);
-        var sessionsToday = await db.VisitSessions.CountAsync(session => session.Status != VisitSessionStatus.Cancelled && session.VisitDate == today, cancellationToken);
-        var visitors = await db.UserRoles.CountAsync(role => role.RoleId == RoleNames.VisitorId, cancellationToken);
-
-        var byStatus = await db.Reservations
-            .GroupBy(reservation => reservation.Status)
-            .Select(group => new { Status = group.Key, Count = group.Count() })
-            .ToListAsync(cancellationToken);
-
-        var revenue = await db.Reservations
-            .Where(reservation => reservation.Status == ReservationStatus.Confirmed)
-            .SumAsync(reservation => (decimal?)reservation.TotalAmount, cancellationToken) ?? 0m;
-
-        var ticketsIssued = await db.Tickets.CountAsync(cancellationToken);
-        var ticketsUsed = await db.Tickets.CountAsync(ticket => ticket.Status == TicketStatus.Used, cancellationToken);
-        var ticketsUsedToday = await db.Tickets.CountAsync(ticket => ticket.UsedAt != null && ticket.UsedAt >= localMidnightUtc, cancellationToken);
-
-        var statuses = Enum.GetValues<ReservationStatus>()
-            .ToDictionary(status => status, status => byStatus.FirstOrDefault(item => item.Status == status)?.Count ?? 0);
-
-        return new DashboardDto(
-            activeMuseums,
-            upcomingSessions,
-            sessionsToday,
-            visitors,
-            statuses,
-            revenue,
-            TicketType.DefaultCurrency,
-            ticketsIssued,
-            ticketsUsed,
-            ticketsUsedToday);
-    }
-
     public async Task<PagedResult<AuditLogDto>> ListAuditLogsAsync(AuditLogQuery query, CancellationToken cancellationToken)
     {
         var logs =

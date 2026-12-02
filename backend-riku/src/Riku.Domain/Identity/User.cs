@@ -13,6 +13,7 @@ public sealed class User
     public string PasswordHash { get; private set; } = string.Empty;
     public string FirstName { get; private set; } = string.Empty;
     public string LastName { get; private set; } = string.Empty;
+    public string? AvatarUrl { get; private set; }
     public bool IsActive { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
@@ -48,6 +49,12 @@ public sealed class User
         FirstName = firstName.Trim();
         LastName = lastName.Trim();
         Email = NormalizeEmail(email);
+        UpdatedAt = utcNow;
+    }
+
+    public void UpdateAvatar(string? avatarUrl, DateTime utcNow)
+    {
+        AvatarUrl = string.IsNullOrWhiteSpace(avatarUrl) ? null : avatarUrl.Trim();
         UpdatedAt = utcNow;
     }
 

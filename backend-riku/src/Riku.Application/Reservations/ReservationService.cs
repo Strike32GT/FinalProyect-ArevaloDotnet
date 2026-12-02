@@ -15,6 +15,7 @@ public sealed class ReservationService(
     ICurrentUser currentUser,
     ISessionBookingService booking,
     IPaymentStrategy paymentStrategy,
+    IStripeCheckoutGateway paymentGateway,
     IEnumerable<IReservationEventHandler> eventHandlers,
     ReservationReader reader,
     ICodeGenerator codes,
@@ -107,12 +108,52 @@ public sealed class ReservationService(
     public Task<PagedResult<ReservationDto>> ListForAdminAsync(ReservationQuery query, CancellationToken cancellationToken) =>
         reader.ListAsync(query, null, null, cancellationToken);
 
+    public PaymentMethodsDto GetPaymentMethods() => new(paymentGateway.IsAvailable);
+
+    public async Task<Result<StripeCheckoutDto>> BeginStripeCheckoutAsync(Guid id, CancellationToken cancellationToken)
+    {
+        if (!paymentGateway.IsAvailable)
+        {
+            return Error.Validation("payment.stripe_unavailable", "Stripe no está configurado en este entorno. Usa Yape simulado.");
+        }
+
+        var reservation = await LoadAsync(id, cancellationToken);
+        if (reservation is null || !CanAccess(reservation.UserId))
+        {
+            return NotFound();
+        }
+
+        if (reservation.IsFree || reservation.Status != ReservationStatus.Pending)
+        {
+            return Error.Conflict("payment.not_required", "Esta reserva no requiere un pago por Stripe.");
+        }
+
+        if (reservation.IsExpired(clock.UtcNow))
+        {
+            return Error.Conflict("reservation.expired", "La reserva venció. Vuelve a reservar para obtener cupos.");
+        }
+
+        var email = await db.Users.AsNoTracking()
+            .Where(user => user.Id == reservation.UserId)
+            .Select(user => user.Email)
+            .SingleAsync(cancellationToken);
+        var checkout = await paymentGateway.CreateAsync(new StripeCheckoutRequest(
+            reservation.Id,
+            reservation.Code,
+            reservation.TotalAmount,
+            reservation.Currency,
+            email,
+            reservation.ExpiresAt!.Value), cancellationToken);
+
+        return new StripeCheckoutDto(reservation.Id, checkout.Url, reservation.ExpiresAt.Value);
+    }
+
     public async Task<Result<ReservationDto>> PayAsync(Guid id, PayReservationRequest request, CancellationToken cancellationToken)
     {
         var method = PaymentMethods.All.FirstOrDefault(item => string.Equals(item, request.Method, StringComparison.OrdinalIgnoreCase));
-        if (method is null || method == PaymentMethods.Manual)
+        if (method is null || method is PaymentMethods.Manual or PaymentMethods.Stripe)
         {
-            return Error.Validation("payment.invalid_method", "Método de pago no admitido. Usa Card, Yape o Plin.");
+            return Error.Validation("payment.invalid_method", "Método de pago no admitido. Usa Yape simulado o Stripe Checkout.");
         }
 
         var reservation = await LoadAsync(id, cancellationToken);
@@ -152,8 +193,39 @@ public sealed class ReservationService(
             return saved.Error!;
         }
 
-        logger.LogInformation("Pago simulado {Reference} para la reserva {Code}: {Status}.", decision.Reference, reservation.Code, payment.Value.Status);
+        logger.LogInformation("Pago Yape simulado {Reference} para la reserva {Code}: {Status}.", decision.Reference, reservation.Code, payment.Value.Status);
         return (await reader.GetAsync(id, cancellationToken))!;
+    }
+
+    /// <summary>Confirma una reserva luego de que el webhook de Stripe verificó su firma.</summary>
+    public async Task<Result> ConfirmStripePaymentAsync(Guid id, string reference, CancellationToken cancellationToken)
+    {
+        var reservation = await LoadAsync(id, cancellationToken);
+        if (reservation is null)
+        {
+            return NotFound();
+        }
+
+        if (reservation.Status == ReservationStatus.Confirmed
+            && reservation.Payment is { Status: PaymentStatus.Approved, Method: PaymentMethods.Stripe, Reference: var existing }
+            && string.Equals(existing, reference, StringComparison.Ordinal))
+        {
+            return Result.Success();
+        }
+
+        if (reservation.Status != ReservationStatus.Pending || reservation.IsExpired(clock.UtcNow))
+        {
+            return Error.Conflict("reservation.not_pending", "La reserva ya no está pendiente de pago.");
+        }
+
+        var payment = reservation.RegisterPayment(PaymentMethods.Stripe, true, reference, clock.UtcNow);
+        if (payment.IsFailure)
+        {
+            return payment.Error!;
+        }
+
+        await PublishConfirmedAsync(reservation, cancellationToken);
+        return await SaveAsync(cancellationToken);
     }
 
     public async Task<Result<ReservationDto>> CancelAsync(Guid id, CancellationToken cancellationToken)

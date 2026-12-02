@@ -35,6 +35,7 @@ public interface IRikuDbContext
     DbSet<TicketScan> TicketScans { get; }
 
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<NewsArticle> NewsArticles { get; }
 
     ChangeTracker ChangeTracker { get; }
 

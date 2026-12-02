@@ -10,12 +10,11 @@ public enum PaymentStatus
 
 public static class PaymentMethods
 {
-    public const string Card = "Card";
+    public const string Stripe = "Stripe";
     public const string Yape = "Yape";
-    public const string Plin = "Plin";
     public const string Manual = "Manual";
 
-    public static readonly IReadOnlyList<string> All = [Card, Yape, Plin, Manual];
+    public static readonly IReadOnlyList<string> All = [Stripe, Yape, Manual];
 }
 
 /// <summary>Resultado del pago simulado. Existe como máximo uno por reserva.</summary>

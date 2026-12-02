@@ -32,6 +32,7 @@ public sealed class RikuDbContext(DbContextOptions<RikuDbContext> options) : DbC
     public DbSet<TicketScan> TicketScans => Set<TicketScan>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<NewsArticle> NewsArticles => Set<NewsArticle>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

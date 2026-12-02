@@ -39,6 +39,7 @@ public sealed record MuseumSummaryDto(
     string Slug,
     MuseumType MuseumType,
     string Description,
+    string Address,
     string District,
     string City,
     string? CoverImageUrl,

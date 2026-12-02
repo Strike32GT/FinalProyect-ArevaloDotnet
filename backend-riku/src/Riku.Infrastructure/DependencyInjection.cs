@@ -26,6 +26,13 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(ReservationOptions.SectionName))
             .Validate(options => options.PendingMinutes is > 0 and <= 120, "Reservations:PendingMinutes debe estar entre 1 y 120.")
             .ValidateOnStart();
+        services.AddOptions<StripeOptions>()
+            .Bind(configuration.GetSection(StripeOptions.SectionName))
+            .Validate(options => !options.Enabled || (!string.IsNullOrWhiteSpace(options.SecretKey) && !string.IsNullOrWhiteSpace(options.WebhookSecret)),
+                "Stripe:SecretKey y Stripe:WebhookSecret son obligatorios cuando Stripe:Enabled es true.")
+            .Validate(options => Uri.TryCreate(options.FrontendBaseUrl, UriKind.Absolute, out _), "Stripe:FrontendBaseUrl debe ser una URL absoluta.")
+            .ValidateOnStart();
+        services.AddOptions<GoogleOptions>().Bind(configuration.GetSection(GoogleOptions.SectionName));
         services.AddOptions<TicketingOptions>().Bind(configuration.GetSection(TicketingOptions.SectionName));
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
@@ -54,7 +61,9 @@ public static class DependencyInjection
         services.AddSingleton<ICodeGenerator, CodeGenerator>();
         services.AddSingleton<Application.Identity.IPasswordHasher, PasswordHasherAdapter>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IGoogleIdentityValidator, GoogleIdentityValidator>();
         services.AddScoped<IPaymentStrategy, SimulatedPaymentStrategy>();
+        services.AddSingleton<IStripeCheckoutGateway, StripeCheckoutGateway>();
         services.AddScoped<DatabaseInitializer>();
 
         services.AddHostedService<ReservationExpirationWorker>();

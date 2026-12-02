@@ -14,7 +14,7 @@ public sealed class DatabaseOptions
     /// <summary>Aplica migraciones pendientes al iniciar. En producción puede reemplazarse por un bundle de migraciones.</summary>
     public bool ApplyMigrationsOnStartup { get; set; }
 
-    /// <summary>Carga museos, tarifas y sesiones de demostración si la base no tiene museos.</summary>
+    /// <summary>Sincroniza el catálogo de museos de demostración, sus tarifas, sesiones e imágenes.</summary>
     public bool SeedDemoData { get; set; }
 
     /// <summary>Administrador inicial. Se crea solo si no existe ningún administrador.</summary>
